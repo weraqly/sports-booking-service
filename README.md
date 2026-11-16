@@ -42,3 +42,22 @@ npm run dev
 ```
 
 Застосунок: http://localhost:5173
+
+## База даних
+
+SQLite, файл `backend/SportsBooking.Api/sportsbooking.db`. При першому запуску бекенд сам застосовує міграції і заповнює базу демо-даними: види спорту, центри, зали, тренери, секції, розклад на 14 днів і акції. Щоб почати з чистої бази, видаліть файл і запустіть бекенд знову.
+
+Нова міграція:
+
+```bash
+cd backend
+dotnet tool restore
+dotnet ef migrations add <Назва> --project SportsBooking.Infrastructure --startup-project SportsBooking.Api --output-dir Persistence/Migrations
+```
+
+## Тести
+
+```bash
+cd backend
+dotnet test
+```
