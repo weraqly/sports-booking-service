@@ -1,0 +1,48 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using SportsBooking.Application.Abstractions.Events;
+using SportsBooking.Application.Abstractions.Persistence;
+using SportsBooking.Application.Abstractions.Time;
+using SportsBooking.Infrastructure.Events;
+using SportsBooking.Infrastructure.Persistence;
+using SportsBooking.Infrastructure.Persistence.Repositories;
+using SportsBooking.Infrastructure.Time;
+
+namespace SportsBooking.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        string contentRootPath)
+    {
+        var connectionString = BuildConnectionString(
+            configuration.GetConnectionString("Default") ?? "Data Source=sportsbooking.db",
+            contentRootPath);
+
+        services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
+
+        services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+        services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
+
+        return services;
+    }
+
+    private static string BuildConnectionString(string connectionString, string contentRootPath)
+    {
+        var builder = new SqliteConnectionStringBuilder(connectionString);
+
+        if (builder.DataSource != ":memory:" && !Path.IsPathRooted(builder.DataSource))
+        {
+            builder.DataSource = Path.Combine(contentRootPath, builder.DataSource);
+        }
+
+        return builder.ToString();
+    }
+}
