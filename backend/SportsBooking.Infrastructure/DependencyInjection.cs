@@ -4,10 +4,12 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SportsBooking.Application.Abstractions.Events;
 using SportsBooking.Application.Abstractions.Persistence;
+using SportsBooking.Application.Abstractions.Security;
 using SportsBooking.Application.Abstractions.Time;
 using SportsBooking.Infrastructure.Events;
 using SportsBooking.Infrastructure.Persistence;
 using SportsBooking.Infrastructure.Persistence.Repositories;
+using SportsBooking.Infrastructure.Security;
 using SportsBooking.Infrastructure.Time;
 
 namespace SportsBooking.Infrastructure;
@@ -30,6 +32,13 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
+
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+        services.AddSingleton<ITokenService, JwtTokenService>();
 
         return services;
     }
