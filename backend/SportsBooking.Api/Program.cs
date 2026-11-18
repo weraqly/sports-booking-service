@@ -1,3 +1,8 @@
+using System.Text.Json.Serialization;
+using SportsBooking.Api.Errors;
+using SportsBooking.Api.Security;
+using SportsBooking.Application;
+using SportsBooking.Application.Abstractions.Security;
 using SportsBooking.Infrastructure;
 using SportsBooking.Infrastructure.Persistence;
 
@@ -5,10 +10,18 @@ const string FrontendCorsPolicy = "Frontend";
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.ContentRootPath);
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddJwtAuthentication(builder.Configuration);
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<AppExceptionHandler>();
+
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddSwaggerWithJwt();
 
 builder.Services.AddCors(options =>
 {
@@ -23,6 +36,9 @@ var app = builder.Build();
 
 await app.Services.InitializeDatabaseAsync();
 
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -30,6 +46,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(FrontendCorsPolicy);
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
