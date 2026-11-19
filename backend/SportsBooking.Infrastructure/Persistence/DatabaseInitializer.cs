@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SportsBooking.Application.Abstractions.Security;
 using SportsBooking.Application.Abstractions.Time;
 using SportsBooking.Infrastructure.Persistence.Seeding;
 
@@ -21,5 +22,9 @@ public static class DatabaseInitializer
         {
             await DataSeeder.SeedAsync(context, clock.UtcNow, cancellationToken);
         }
+
+        var seedUsers = configuration.GetSection("Seed:Users").Get<List<SeedUser>>() ?? [];
+        var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+        await UserSeeder.SeedAsync(context, passwordHasher, seedUsers, cancellationToken);
     }
 }
