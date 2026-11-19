@@ -1,0 +1,43 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using SportsBooking.Application.Auth;
+
+namespace SportsBooking.Tests.Api;
+
+public sealed class ApiFactory : WebApplicationFactory<Program>
+{
+    public const string AdminEmail = "admin@sportsbooking.local";
+    public const string AdminPassword = "Admin12345";
+    public const string UserEmail = "user@sportsbooking.local";
+    public const string UserPassword = "User12345";
+
+    private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"sportsbooking-tests-{Guid.NewGuid():N}.db");
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Development");
+        builder.UseSetting("ConnectionStrings:Default", $"Data Source={_databasePath};Pooling=False");
+    }
+
+    public async Task<HttpClient> CreateAuthorizedClientAsync(string email, string password)
+    {
+        var client = CreateClient();
+        var response = await client.PostAsJsonAsync("/api/auth/login", new LoginRequest(email, password));
+        response.EnsureSuccessStatusCode();
+        var auth = await response.Content.ReadFromJsonAsync<AuthResponse>(JsonDefaults.Options);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth!.AccessToken);
+        return client;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+
+        if (File.Exists(_databasePath))
+        {
+            File.Delete(_databasePath);
+        }
+    }
+}
