@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SportsBooking.Domain.Entities;
 using SportsBooking.Domain.Enums;
+using SportsBooking.Infrastructure.Time;
 
 namespace SportsBooking.Infrastructure.Persistence.Seeding;
 
@@ -8,7 +9,7 @@ public static class DataSeeder
 {
     private const int ScheduleDays = 14;
 
-    public static async Task SeedAsync(AppDbContext context, DateTime utcNow, CancellationToken cancellationToken = default)
+    public static async Task SeedAsync(AppDbContext context, DateTime utcNow, TimeZoneInfo timeZone, CancellationToken cancellationToken = default)
     {
         if (await context.SportTypes.AnyAsync(cancellationToken))
         {
@@ -66,7 +67,6 @@ public static class DataSeeder
         };
         context.Sections.AddRange(sections.Select(s => s.Section));
 
-        var timeZone = ResolveTimeZone();
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utcNow, timeZone));
         var slots = new List<TimeSlot>();
 
@@ -78,7 +78,7 @@ public static class DataSeeder
             {
                 if (days.Contains(day.DayOfWeek))
                 {
-                    var startsAt = ToUtc(day, start, timeZone);
+                    var startsAt = TimeZoneResolver.ToUtc(day, start, timeZone);
                     slots.Add(TimeSlot.ForSection(section, startsAt, startsAt.AddMinutes(minutes)));
                 }
             }
@@ -87,7 +87,7 @@ public static class DataSeeder
             {
                 foreach (var hour in new[] { 20, 21 })
                 {
-                    var startsAt = ToUtc(day, new TimeOnly(hour, 0), timeZone);
+                    var startsAt = TimeZoneResolver.ToUtc(day, new TimeOnly(hour, 0), timeZone);
                     slots.Add(TimeSlot.ForHall(hall, startsAt, startsAt.AddHours(1)));
                 }
             }
@@ -100,24 +100,5 @@ public static class DataSeeder
             new Promotion("Тиждень плавання", "Знижка 20% на заняття та оренду басейну", 20, utcNow, utcNow.AddDays(7), swimming.Id));
 
         await context.SaveChangesAsync(cancellationToken);
-    }
-
-    private static DateTime ToUtc(DateOnly day, TimeOnly time, TimeZoneInfo timeZone)
-    {
-        var local = DateTime.SpecifyKind(day.ToDateTime(time), DateTimeKind.Unspecified);
-        return TimeZoneInfo.ConvertTimeToUtc(local, timeZone);
-    }
-
-    private static TimeZoneInfo ResolveTimeZone()
-    {
-        foreach (var id in new[] { "Europe/Kyiv", "Europe/Kiev", "FLE Standard Time" })
-        {
-            if (TimeZoneInfo.TryFindSystemTimeZoneById(id, out var timeZone))
-            {
-                return timeZone;
-            }
-        }
-
-        return TimeZoneInfo.Utc;
     }
 }

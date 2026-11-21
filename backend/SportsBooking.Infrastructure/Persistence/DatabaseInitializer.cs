@@ -20,7 +20,7 @@ public static class DatabaseInitializer
 
         if (configuration.GetValue("Database:SeedDemoData", true))
         {
-            await DataSeeder.SeedAsync(context, clock.UtcNow, cancellationToken);
+            await DataSeeder.SeedAsync(context, clock.UtcNow, clock.LocalTimeZone, cancellationToken);
         }
 
         var seedUsers = configuration.GetSection("Seed:Users").Get<List<SeedUser>>() ?? [];

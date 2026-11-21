@@ -9,6 +9,7 @@ using SportsBooking.Infrastructure.Events;
 using SportsBooking.Infrastructure.Persistence;
 using SportsBooking.Infrastructure.Persistence.Repositories;
 using SportsBooking.Infrastructure.Persistence.Seeding;
+using SportsBooking.Infrastructure.Time;
 
 namespace SportsBooking.Tests.Persistence;
 
@@ -24,8 +25,8 @@ public class PersistenceTests : IDisposable
     {
         await using (var context = _database.CreateContext())
         {
-            await DataSeeder.SeedAsync(context, Now);
-            await DataSeeder.SeedAsync(context, Now);
+            await DataSeeder.SeedAsync(context, Now, TimeZoneResolver.Resolve(null));
+            await DataSeeder.SeedAsync(context, Now, TimeZoneResolver.Resolve(null));
         }
 
         await using var check = _database.CreateContext();
