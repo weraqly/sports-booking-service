@@ -1,0 +1,28 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using SportsBooking.Api.Security;
+using SportsBooking.Application.Catalog;
+using SportsBooking.Application.Catalog.Admin;
+
+namespace SportsBooking.Api.Controllers.Admin;
+
+[ApiController]
+[Authorize(Roles = Roles.Admin)]
+[Route("api/admin/sport-types")]
+public class AdminSportTypesController(ISportTypeAdminService service) : ControllerBase
+{
+    [HttpPost]
+    public async Task<ActionResult<SportTypeDto>> Create(SportTypeRequest request, CancellationToken cancellationToken) =>
+        StatusCode(StatusCodes.Status201Created, await service.CreateAsync(request, cancellationToken));
+
+    [HttpPut("{id:guid}")]
+    public Task<SportTypeDto> Update(Guid id, SportTypeRequest request, CancellationToken cancellationToken) =>
+        service.UpdateAsync(id, request, cancellationToken);
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        await service.DeleteAsync(id, cancellationToken);
+        return NoContent();
+    }
+}
