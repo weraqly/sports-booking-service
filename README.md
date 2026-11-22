@@ -78,6 +78,24 @@ JWT-токен видається при реєстрації і вході. У 
 | GET | /api/admin/users | адміністратор |
 | PUT | /api/admin/users/{id}/role | адміністратор |
 
+## Каталог
+
+Публічні ендпоінти (без авторизації):
+
+| Метод | Шлях | Фільтри |
+|---|---|---|
+| GET | /api/catalog/filters | значення для фільтрів: види спорту, міста, рівні, вікові категорії, типи залів |
+| GET | /api/sport-types | |
+| GET | /api/centers, /api/centers/{id} | `city` |
+| GET | /api/halls, /api/halls/{id} | `sportTypeId`, `sportCenterId`, `type`, `city` |
+| GET | /api/trainers, /api/trainers/{id} | `sportTypeId`, `search` |
+| GET | /api/sections, /api/sections/{id} | `sportTypeId`, `level`, `ageCategory`, `sportCenterId`, `trainerId`, `city`, `search` |
+| GET | /api/slots, /api/slots/{id} | `hallId`, `sectionId`, `sportTypeId`, `sportCenterId`, `type` (Hall / Section), `from`, `to`, `onlyAvailable` |
+
+Адміністрування (роль Admin): `/api/admin/sport-types`, `/api/admin/centers`, `/api/admin/halls`, `/api/admin/trainers`, `/api/admin/sections`, `/api/admin/slots` — створення, редагування, видалення. `POST /api/admin/slots/generate` створює розклад на період за днями тижня. Зали й секції з історією замість видалення деактивуються.
+
+Час у API передається в UTC. Часовий пояс центрів для генерації розкладу задається в `App:TimeZone` (`Europe/Kyiv`).
+
 ## Тести
 
 ```bash
