@@ -6,9 +6,11 @@ using SportsBooking.Application.Abstractions.Events;
 using SportsBooking.Application.Abstractions.Persistence;
 using SportsBooking.Application.Abstractions.Security;
 using SportsBooking.Application.Abstractions.Time;
+using SportsBooking.Application.Catalog;
 using SportsBooking.Infrastructure.Events;
 using SportsBooking.Infrastructure.Persistence;
 using SportsBooking.Infrastructure.Persistence.Repositories;
+using SportsBooking.Infrastructure.Queries;
 using SportsBooking.Infrastructure.Security;
 using SportsBooking.Infrastructure.Time;
 
@@ -29,9 +31,11 @@ public static class DependencyInjection
 
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<ITimeSlotRepository, TimeSlotRepository>();
+        services.AddScoped<ICatalogQueries, CatalogQueries>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
-        services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
+        services.AddSingleton<IDateTimeProvider>(new SystemDateTimeProvider(TimeZoneResolver.Resolve(configuration["App:TimeZone"])));
 
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))
