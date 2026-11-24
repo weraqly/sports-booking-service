@@ -6,6 +6,11 @@ namespace SportsBooking.Infrastructure.Persistence.Repositories;
 
 public class TimeSlotRepository(AppDbContext context) : Repository<TimeSlot>(context), ITimeSlotRepository
 {
+    public Task<TimeSlot?> GetWithDetailsAsync(Guid id, CancellationToken cancellationToken = default) =>
+        Set.Include(t => t.Hall)
+            .Include(t => t.Section)
+            .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+
     public Task<bool> HasOverlapAsync(Guid hallId, DateTime startsAt, DateTime endsAt, Guid? excludeId = null, CancellationToken cancellationToken = default) =>
         Set.AnyAsync(
             t => t.HallId == hallId
