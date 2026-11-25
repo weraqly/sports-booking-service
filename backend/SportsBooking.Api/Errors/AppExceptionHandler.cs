@@ -17,6 +17,7 @@ public class AppExceptionHandler(IProblemDetailsService problemDetailsService, I
                 Status = StatusCodes.Status400BadRequest,
                 Title = validation.Message
             },
+            BookingRejectedException rejected => WithCode(Create(StatusCodes.Status409Conflict, "Booking rejected", rejected.Message), rejected.Code),
             DomainException => Create(StatusCodes.Status400BadRequest, "Business rule violated", exception.Message),
             NotFoundException => Create(StatusCodes.Status404NotFound, "Not found", exception.Message),
             ConflictException => Create(StatusCodes.Status409Conflict, "Conflict", exception.Message),
@@ -39,6 +40,12 @@ public class AppExceptionHandler(IProblemDetailsService problemDetailsService, I
             ProblemDetails = problem,
             Exception = exception
         });
+    }
+
+    private static ProblemDetails WithCode(ProblemDetails problem, string code)
+    {
+        problem.Extensions["code"] = code;
+        return problem;
     }
 
     private static ProblemDetails Create(int status, string title, string detail) => new()

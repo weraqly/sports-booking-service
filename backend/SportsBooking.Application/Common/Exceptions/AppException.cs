@@ -25,3 +25,8 @@ public sealed class ValidationException : AppException
 
     public IReadOnlyDictionary<string, string[]> Errors { get; }
 }
+
+public sealed class BookingRejectedException(string code, string message) : AppException(message)
+{
+    public string Code { get; } = code;
+}
