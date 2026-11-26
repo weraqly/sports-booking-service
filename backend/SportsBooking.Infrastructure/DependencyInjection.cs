@@ -6,7 +6,9 @@ using SportsBooking.Application.Abstractions.Events;
 using SportsBooking.Application.Abstractions.Persistence;
 using SportsBooking.Application.Abstractions.Security;
 using SportsBooking.Application.Abstractions.Time;
+using SportsBooking.Application.Bookings;
 using SportsBooking.Application.Catalog;
+using SportsBooking.Infrastructure.BackgroundJobs;
 using SportsBooking.Infrastructure.Events;
 using SportsBooking.Infrastructure.Persistence;
 using SportsBooking.Infrastructure.Persistence.Repositories;
@@ -32,6 +34,8 @@ public static class DependencyInjection
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ITimeSlotRepository, TimeSlotRepository>();
+        services.AddScoped<IBookingRepository, BookingRepository>();
+        services.AddScoped<IBookingQueries, BookingQueries>();
         services.AddScoped<ICatalogQueries, CatalogQueries>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
@@ -43,6 +47,16 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         services.AddSingleton<ITokenService, JwtTokenService>();
+
+        services.AddOptions<BookingOptions>()
+            .Bind(configuration.GetSection(BookingOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        if (configuration.GetValue("Booking:LifecycleWorkerEnabled", true))
+        {
+            services.AddHostedService<BookingLifecycleWorker>();
+        }
 
         return services;
     }
