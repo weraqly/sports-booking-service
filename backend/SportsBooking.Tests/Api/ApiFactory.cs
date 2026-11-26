@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using SportsBooking.Application.Auth;
+using SportsBooking.Application.Users;
 
 namespace SportsBooking.Tests.Api;
 
@@ -19,6 +20,24 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Default", $"Data Source={_databasePath};Pooling=False");
+        builder.UseSetting("Booking:LifecycleWorkerEnabled", "false");
+    }
+
+    public async Task<HttpClient> RegisterClientAsync(DateOnly? dateOfBirth = null)
+    {
+        var email = $"user-{Guid.NewGuid():N}@test.com";
+        var anonymous = CreateClient();
+        var response = await anonymous.PostAsJsonAsync("/api/auth/register", new RegisterRequest(email, "Secret123", "Test User", null));
+        response.EnsureSuccessStatusCode();
+        var client = await CreateAuthorizedClientAsync(email, "Secret123");
+
+        if (dateOfBirth is { } birth)
+        {
+            var update = await client.PutAsJsonAsync("/api/profile", new UpdateProfileRequest("Test User", null, birth, null));
+            update.EnsureSuccessStatusCode();
+        }
+
+        return client;
     }
 
     public async Task<HttpClient> CreateAuthorizedClientAsync(string email, string password)
