@@ -2,8 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using SportsBooking.Application.Bookings;
+using SportsBooking.Application.Bookings.Pricing;
 using SportsBooking.Application.Catalog;
 using SportsBooking.Application.Catalog.Admin;
+using SportsBooking.Application.Payments;
 using SportsBooking.Domain.Enums;
 
 namespace SportsBooking.Tests.Api;
@@ -42,11 +44,14 @@ public class BookingApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var client = await factory.RegisterClientAsync();
         var slot = await AdultSectionSlotAsync();
 
+        var quote = await client.GetFromJsonAsync<PriceQuoteDto>($"/api/bookings/quote?timeSlotId={slot.Id}", JsonDefaults.Options);
+        Assert.Equal(slot.Price, quote!.BasePrice);
+
         var created = await client.PostAsJsonAsync("/api/bookings", new CreateBookingRequest(slot.Id, "Перше заняття"));
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var booking = await ReadAsync<BookingDto>(created);
         Assert.Equal(BookingStatus.Pending, booking.Status);
-        Assert.Equal(slot.Price, booking.FinalPrice);
+        Assert.Equal(quote.FinalPrice, booking.FinalPrice);
         Assert.Equal(slot.BookedCount + 1, booking.Slot.BookedCount);
         Assert.True(booking.CanCancel);
 
@@ -54,8 +59,13 @@ public class BookingApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
         Assert.Equal("already_booked", await ErrorCodeAsync(duplicate));
 
-        var confirmed = await ReadAsync<BookingDto>(await client.PostAsync($"/api/bookings/{booking.Id}/confirm", null));
+        var confirmWithoutPayment = await client.PostAsync($"/api/bookings/{booking.Id}/confirm", null);
+        Assert.Equal("payment_required", await ErrorCodeAsync(confirmWithoutPayment));
+
+        var paid = await ReadAsync<BookingPaymentResult>(await client.PostAsJsonAsync($"/api/bookings/{booking.Id}/pay", new PayRequest("tok_visa")));
+        var confirmed = paid.Booking;
         Assert.Equal(BookingStatus.Confirmed, confirmed.Status);
+        Assert.Equal(PaymentStatus.Succeeded, paid.Payment.Status);
         Assert.NotNull(confirmed.ConfirmedAt);
 
         var upcoming = await client.GetFromJsonAsync<List<BookingDto>>("/api/bookings?upcoming=true", JsonDefaults.Options);
@@ -66,8 +76,11 @@ public class BookingApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal("Змінились плани", cancelled.CancellationReason);
         Assert.Equal(slot.BookedCount, cancelled.Slot.BookedCount);
 
-        var again = await client.PostAsync($"/api/bookings/{booking.Id}/confirm", null);
-        Assert.Equal(HttpStatusCode.BadRequest, again.StatusCode);
+        var payments = await client.GetFromJsonAsync<List<PaymentDto>>("/api/payments", JsonDefaults.Options);
+        Assert.Equal(PaymentStatus.Refunded, Assert.Single(payments!).Status);
+
+        var again = await client.PostAsJsonAsync($"/api/bookings/{booking.Id}/pay", new PayRequest("tok_visa"));
+        Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
     }
 
     [Fact]
@@ -163,7 +176,7 @@ public class BookingApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var pendingTooEarly = await admin.PostAsync($"/api/admin/bookings/{booking.Id}/complete", null);
         Assert.Equal(HttpStatusCode.BadRequest, pendingTooEarly.StatusCode);
 
-        await ReadAsync<BookingDto>(await user.PostAsync($"/api/bookings/{booking.Id}/confirm", null));
+        await ReadAsync<BookingPaymentResult>(await user.PostAsJsonAsync($"/api/bookings/{booking.Id}/pay", new PayRequest("tok_visa")));
         var all = await admin.GetFromJsonAsync<List<BookingDto>>($"/api/admin/bookings?status=Confirmed", JsonDefaults.Options);
         var listed = Assert.Single(all!, b => b.Id == booking.Id);
         Assert.Equal("Test User", listed.UserFullName);

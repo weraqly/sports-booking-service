@@ -113,7 +113,7 @@ public class BookingValidationTests
         var booking = new BookingBuilder()
             .ForUser(user)
             .ForSlot(slot)
-            .WithPrice(new PriceQuote(200m, 30m, promotionId))
+            .WithPrice(new PriceQuote(200m, [new PriceAdjustment("promotion", "Promo", 30m)], promotionId))
             .WithNotes("  first visit  ")
             .CreatedAt(Now)
             .Build();
