@@ -8,7 +8,7 @@ namespace SportsBooking.Infrastructure.Persistence.Repositories;
 public class BookingRepository(AppDbContext context) : Repository<Booking>(context), IBookingRepository
 {
     public Task<Booking?> GetWithSlotAsync(Guid id, CancellationToken cancellationToken = default) =>
-        Set.Include(b => b.TimeSlot).FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
+        Set.Include(b => b.TimeSlot).Include(b => b.Membership).FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
 
     public Task<bool> HasActiveBookingForSlotAsync(Guid userId, Guid timeSlotId, CancellationToken cancellationToken = default) =>
         Set.AnyAsync(
@@ -27,11 +27,13 @@ public class BookingRepository(AppDbContext context) : Repository<Booking>(conte
 
     public async Task<IReadOnlyList<Booking>> ListPendingCreatedBeforeAsync(DateTime threshold, CancellationToken cancellationToken = default) =>
         await Set.Include(b => b.TimeSlot)
+            .Include(b => b.Membership)
             .Where(b => b.Status == BookingStatus.Pending && b.CreatedAt < threshold)
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<Booking>> ListConfirmedEndedBeforeAsync(DateTime moment, CancellationToken cancellationToken = default) =>
         await Set.Include(b => b.TimeSlot)
+            .Include(b => b.Membership)
             .Where(b => b.Status == BookingStatus.Confirmed && b.TimeSlot!.EndsAt <= moment)
             .ToListAsync(cancellationToken);
 }

@@ -21,6 +21,7 @@ public class BookingLifecycleService(
         {
             booking.Cancel(now, ExpiredReason);
             booking.TimeSlot!.Release();
+            booking.Membership?.ReturnVisit();
         }
 
         var finished = await bookings.ListConfirmedEndedBeforeAsync(now, cancellationToken);

@@ -14,6 +14,8 @@ public sealed record BookingDto(
     decimal BasePrice,
     decimal DiscountAmount,
     decimal FinalPrice,
+    Guid? MembershipId,
+    Guid? PromotionId,
     int BonusPointsEarned,
     string? Notes,
     string? CancellationReason,
@@ -22,7 +24,10 @@ public sealed record BookingDto(
     DateTime? CancelledAt,
     DateTime? CompletedAt,
     bool CanCancel,
-    TimeSlotDto Slot);
+    TimeSlotDto Slot)
+{
+    public bool RequiresPayment => Status == BookingStatus.Pending && FinalPrice > 0;
+}
 
 public sealed record BookingFilter
 {

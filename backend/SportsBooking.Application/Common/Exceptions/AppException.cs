@@ -30,3 +30,8 @@ public sealed class BookingRejectedException(string code, string message) : AppE
 {
     public string Code { get; } = code;
 }
+
+public sealed class PaymentDeclinedException(string code, string message) : AppException(message)
+{
+    public string Code { get; } = code;
+}

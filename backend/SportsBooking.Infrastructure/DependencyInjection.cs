@@ -8,7 +8,11 @@ using SportsBooking.Application.Abstractions.Security;
 using SportsBooking.Application.Abstractions.Time;
 using SportsBooking.Application.Bookings;
 using SportsBooking.Application.Catalog;
+using SportsBooking.Application.Memberships;
+using SportsBooking.Application.Payments;
 using SportsBooking.Infrastructure.BackgroundJobs;
+using SportsBooking.Infrastructure.Payments;
+using SportsBooking.Infrastructure.Payments.FakePay;
 using SportsBooking.Infrastructure.Events;
 using SportsBooking.Infrastructure.Persistence;
 using SportsBooking.Infrastructure.Persistence.Repositories;
@@ -35,6 +39,10 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ITimeSlotRepository, TimeSlotRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
+        services.AddScoped<ILoyaltyCardRepository, LoyaltyCardRepository>();
+        services.AddScoped<IMembershipRepository, MembershipRepository>();
+        services.AddSingleton<FakePayClient>();
+        services.AddSingleton<IPaymentGateway, FakePayGatewayAdapter>();
         services.AddScoped<IBookingQueries, BookingQueries>();
         services.AddScoped<ICatalogQueries, CatalogQueries>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -50,6 +58,11 @@ public static class DependencyInjection
 
         services.AddOptions<BookingOptions>()
             .Bind(configuration.GetSection(BookingOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddOptions<MembershipOptions>()
+            .Bind(configuration.GetSection(MembershipOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
 

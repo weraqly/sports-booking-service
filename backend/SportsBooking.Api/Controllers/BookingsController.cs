@@ -1,17 +1,23 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SportsBooking.Application.Bookings;
+using SportsBooking.Application.Bookings.Pricing;
+using SportsBooking.Application.Payments;
 
 namespace SportsBooking.Api.Controllers;
 
 [ApiController]
 [Authorize]
 [Route("api/bookings")]
-public class BookingsController(IBookingFacade bookings) : ControllerBase
+public class BookingsController(IBookingFacade bookings, IPaymentService payments) : ControllerBase
 {
     [HttpGet]
     public Task<IReadOnlyList<BookingDto>> List([FromQuery] BookingFilter filter, CancellationToken cancellationToken) =>
         bookings.ListMineAsync(filter, cancellationToken);
+
+    [HttpGet("quote")]
+    public Task<PriceQuoteDto> Quote([FromQuery] Guid timeSlotId, CancellationToken cancellationToken) =>
+        bookings.QuoteAsync(timeSlotId, cancellationToken);
 
     [HttpGet("{id:guid}")]
     public Task<BookingDto> Get(Guid id, CancellationToken cancellationToken) =>
@@ -29,6 +35,12 @@ public class BookingsController(IBookingFacade bookings) : ControllerBase
     [HttpPost("{id:guid}/confirm")]
     public Task<BookingDto> Confirm(Guid id, CancellationToken cancellationToken) =>
         bookings.ConfirmAsync(id, cancellationToken);
+
+    [HttpPost("{id:guid}/pay")]
+    [ProducesResponseType<BookingPaymentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status402PaymentRequired)]
+    public Task<BookingPaymentResult> Pay(Guid id, PayRequest request, CancellationToken cancellationToken) =>
+        payments.PayForBookingAsync(id, request, cancellationToken);
 
     [HttpPost("{id:guid}/cancel")]
     public Task<BookingDto> Cancel(Guid id, CancelBookingRequest request, CancellationToken cancellationToken) =>

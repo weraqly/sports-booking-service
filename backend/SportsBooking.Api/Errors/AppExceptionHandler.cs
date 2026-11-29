@@ -18,6 +18,7 @@ public class AppExceptionHandler(IProblemDetailsService problemDetailsService, I
                 Title = validation.Message
             },
             BookingRejectedException rejected => WithCode(Create(StatusCodes.Status409Conflict, "Booking rejected", rejected.Message), rejected.Code),
+            PaymentDeclinedException declined => WithCode(Create(StatusCodes.Status402PaymentRequired, "Payment declined", declined.Message), declined.Code),
             DomainException => Create(StatusCodes.Status400BadRequest, "Business rule violated", exception.Message),
             NotFoundException => Create(StatusCodes.Status404NotFound, "Not found", exception.Message),
             ConflictException => Create(StatusCodes.Status409Conflict, "Conflict", exception.Message),

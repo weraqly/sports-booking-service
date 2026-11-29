@@ -5,7 +5,9 @@ using SportsBooking.Application.Abstractions.Time;
 using SportsBooking.Application.Bookings.Pricing;
 using SportsBooking.Application.Bookings.Validation;
 using SportsBooking.Application.Common.Exceptions;
+using SportsBooking.Application.Payments;
 using SportsBooking.Domain.Entities;
+using SportsBooking.Domain.Enums;
 
 namespace SportsBooking.Application.Bookings;
 
@@ -15,6 +17,9 @@ public class BookingFacade(
     IBookingRepository bookings,
     IBookingValidationChain validationChain,
     IBookingPriceCalculator priceCalculator,
+    ILoyaltyCardRepository loyaltyCards,
+    IMembershipRepository memberships,
+    IPaymentService payments,
     IBookingQueries queries,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
@@ -30,7 +35,13 @@ public class BookingFacade(
 
         var context = new BookingValidationContext(user, slot, clock.UtcNow);
         await validationChain.ValidateAsync(context, cancellationToken);
-        var quote = await priceCalculator.CalculateAsync(context, cancellationToken);
+        var quote = await CalculateQuoteAsync(user, slot, context.Now, cancellationToken);
+
+        if (quote.MembershipId is { } membershipId)
+        {
+            var membership = await memberships.GetByIdAsync(membershipId, cancellationToken);
+            membership!.UseVisit(slot.StartsAt);
+        }
 
         var booking = new BookingBuilder()
             .ForUser(user)
@@ -47,9 +58,24 @@ public class BookingFacade(
         return await queries.GetAsync(booking.Id, userId, cancellationToken);
     }
 
+    public async Task<PriceQuoteDto> QuoteAsync(Guid timeSlotId, CancellationToken cancellationToken = default)
+    {
+        var userId = currentUser.RequiredId;
+        var user = await users.GetByIdAsync(userId, cancellationToken) ?? throw new NotFoundException(nameof(User), userId);
+        var slot = await timeSlots.GetWithDetailsAsync(timeSlotId, cancellationToken)
+            ?? throw new NotFoundException(nameof(TimeSlot), timeSlotId);
+
+        return PriceQuoteDto.From(slot.Id, await CalculateQuoteAsync(user, slot, clock.UtcNow, cancellationToken));
+    }
+
     public async Task<BookingDto> ConfirmAsync(Guid bookingId, CancellationToken cancellationToken = default)
     {
         var booking = await LoadOwnAsync(bookingId, cancellationToken);
+
+        if (booking.FinalPrice > 0)
+        {
+            throw new BookingRejectedException("payment_required", "This booking must be paid to be confirmed.");
+        }
 
         if (booking.TimeSlot!.IsInPast(clock.UtcNow))
         {
@@ -76,8 +102,14 @@ public class BookingFacade(
                 $"A booking can be cancelled no later than {options.Value.CancellationDeadlineHours} hours before the start.");
         }
 
+        if (booking.Status == BookingStatus.Confirmed)
+        {
+            await payments.RefundBookingAsync(booking, cancellationToken);
+        }
+
         booking.Cancel(now, request.Reason);
         booking.TimeSlot!.Release();
+        booking.Membership?.ReturnVisit();
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return await queries.GetAsync(bookingId, null, cancellationToken);
     }
@@ -98,6 +130,13 @@ public class BookingFacade(
 
     public Task<IReadOnlyList<BookingDto>> ListAllAsync(BookingFilter filter, CancellationToken cancellationToken = default) =>
         queries.ListAsync(filter, cancellationToken);
+
+    private async Task<PriceQuote> CalculateQuoteAsync(User user, TimeSlot slot, DateTime now, CancellationToken cancellationToken)
+    {
+        var card = await loyaltyCards.GetByUserIdAsync(user.Id, cancellationToken);
+        var context = new PricingContext(user, slot, card?.Type ?? LoyaltyCardType.Standard, now);
+        return await priceCalculator.CalculateAsync(context, cancellationToken);
+    }
 
     private async Task<Booking> LoadOwnAsync(Guid bookingId, CancellationToken cancellationToken)
     {
