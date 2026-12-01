@@ -20,7 +20,8 @@ public class Booking : AggregateRoot
         Guid? membershipId,
         Guid? promotionId,
         string? notes,
-        DateTime createdAt)
+        DateTime createdAt,
+        int bonusPointsUsed = 0)
     {
         UserId = userId;
         TimeSlotId = timeSlotId;
@@ -28,6 +29,7 @@ public class Booking : AggregateRoot
         BasePrice = Guard.NotNegative(basePrice, nameof(BasePrice));
         DiscountAmount = Math.Min(Guard.NotNegative(discountAmount, nameof(DiscountAmount)), BasePrice);
         FinalPrice = BasePrice - DiscountAmount;
+        BonusPointsUsed = Math.Max(0, bonusPointsUsed);
         MembershipId = membershipId;
         PromotionId = promotionId;
         Notes = notes;
@@ -46,6 +48,7 @@ public class Booking : AggregateRoot
     public decimal DiscountAmount { get; private set; }
     public decimal FinalPrice { get; private set; }
     public int BonusPointsEarned { get; private set; }
+    public int BonusPointsUsed { get; private set; }
     public string? Notes { get; private set; }
     public string? CancellationReason { get; private set; }
     public DateTime CreatedAt { get; private set; }

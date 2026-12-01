@@ -52,6 +52,35 @@ public class LoyaltyCard : AggregateRoot
         _transactions.Add(new BonusTransaction(Id, -points, BonusTransactionType.Redemption, description, now, bookingId));
     }
 
+    public void Refund(int points, string description, DateTime now, Guid? bookingId = null)
+    {
+        Guard.Positive(points, nameof(points));
+        BonusBalance += points;
+        _transactions.Add(new BonusTransaction(Id, points, BonusTransactionType.Refund, description, now, bookingId));
+    }
+
+    public void Adjust(int points, string description, DateTime now)
+    {
+        if (points == 0)
+        {
+            throw new DomainException("Adjustment must not be zero.");
+        }
+
+        if (BonusBalance + points < 0)
+        {
+            throw new DomainException("Not enough bonus points.");
+        }
+
+        BonusBalance += points;
+        _transactions.Add(new BonusTransaction(Id, points, BonusTransactionType.Adjustment, description, now, null));
+
+        if (points > 0)
+        {
+            TotalEarned += points;
+            AddDomainEvent(new BonusPointsAccruedEvent(UserId, points, BonusBalance, null));
+        }
+    }
+
     public void ChangeType(LoyaltyCardType type)
     {
         if (type == Type)

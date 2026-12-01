@@ -8,6 +8,10 @@ public abstract record DomainEvent : IDomainEvent
     public DateTime OccurredAt { get; init; } = DateTime.UtcNow;
 }
 
+public sealed record UserRegisteredEvent(Guid UserId, string Email) : DomainEvent;
+
+public sealed record MembershipPaidEvent(Guid MembershipId, Guid UserId, MembershipType Type) : DomainEvent;
+
 public sealed record BookingCreatedEvent(Guid BookingId, Guid UserId, Guid TimeSlotId) : DomainEvent;
 
 public sealed record BookingConfirmedEvent(Guid BookingId, Guid UserId, decimal FinalPrice) : DomainEvent;

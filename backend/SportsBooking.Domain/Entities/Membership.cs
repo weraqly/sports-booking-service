@@ -1,9 +1,10 @@
 using SportsBooking.Domain.Common;
 using SportsBooking.Domain.Enums;
+using SportsBooking.Domain.Events;
 
 namespace SportsBooking.Domain.Entities;
 
-public class Membership : Entity
+public class Membership : AggregateRoot
 {
     private Membership()
     {
@@ -63,7 +64,16 @@ public class Membership : Entity
         && moment <= ExpiresAt
         && (IsUnlimited || VisitsLeft > 0);
 
-    public void MarkPaid() => IsPaid = true;
+    public void MarkPaid()
+    {
+        if (IsPaid)
+        {
+            return;
+        }
+
+        IsPaid = true;
+        AddDomainEvent(new MembershipPaidEvent(Id, UserId, Type));
+    }
 
     public void UseVisit(DateTime moment)
     {

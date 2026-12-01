@@ -1,5 +1,6 @@
 using SportsBooking.Domain.Common;
 using SportsBooking.Domain.Enums;
+using SportsBooking.Domain.Events;
 
 namespace SportsBooking.Domain.Entities;
 
@@ -16,6 +17,7 @@ public class User : AggregateRoot
         FullName = Guard.NotEmpty(fullName, nameof(FullName));
         Role = role;
         CreatedAt = DateTime.UtcNow;
+        AddDomainEvent(new UserRegisteredEvent(Id, Email));
     }
 
     public string Email { get; private set; } = string.Empty;
