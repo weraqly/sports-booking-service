@@ -19,7 +19,6 @@ namespace SportsBooking.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SportsBooking.Domain.Entities.BonusTransaction", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<Guid?>("BookingId")
@@ -54,13 +53,15 @@ namespace SportsBooking.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SportsBooking.Domain.Entities.Booking", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<double>("BasePrice")
                         .HasColumnType("REAL");
 
                     b.Property<int>("BonusPointsEarned")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BonusPointsUsed")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("CancellationReason")
@@ -130,7 +131,6 @@ namespace SportsBooking.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SportsBooking.Domain.Entities.Hall", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Capacity")
@@ -178,7 +178,6 @@ namespace SportsBooking.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SportsBooking.Domain.Entities.LoyaltyCard", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<int>("BonusBalance")
@@ -217,7 +216,6 @@ namespace SportsBooking.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SportsBooking.Domain.Entities.Membership", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("CompanyName")
@@ -265,7 +263,6 @@ namespace SportsBooking.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SportsBooking.Domain.Entities.Notification", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("CreatedAt")
@@ -308,7 +305,6 @@ namespace SportsBooking.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SportsBooking.Domain.Entities.Payment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<double>("Amount")
@@ -365,7 +361,6 @@ namespace SportsBooking.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SportsBooking.Domain.Entities.Promotion", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Description")
@@ -405,7 +400,6 @@ namespace SportsBooking.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SportsBooking.Domain.Entities.Section", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("AgeCategory")
@@ -459,7 +453,6 @@ namespace SportsBooking.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SportsBooking.Domain.Entities.SportCenter", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Address")
@@ -493,7 +486,6 @@ namespace SportsBooking.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SportsBooking.Domain.Entities.SportType", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Description")
@@ -516,7 +508,6 @@ namespace SportsBooking.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SportsBooking.Domain.Entities.TimeSlot", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<int>("BookedCount")
@@ -553,7 +544,6 @@ namespace SportsBooking.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SportsBooking.Domain.Entities.Trainer", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Bio")
@@ -585,7 +575,6 @@ namespace SportsBooking.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SportsBooking.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("CreatedAt")
