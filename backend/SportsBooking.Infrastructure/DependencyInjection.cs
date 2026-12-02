@@ -8,6 +8,7 @@ using SportsBooking.Application.Abstractions.Security;
 using SportsBooking.Application.Abstractions.Time;
 using SportsBooking.Application.Bookings;
 using SportsBooking.Application.Catalog;
+using SportsBooking.Application.Loyalty;
 using SportsBooking.Application.Memberships;
 using SportsBooking.Application.Payments;
 using SportsBooking.Infrastructure.BackgroundJobs;
@@ -58,6 +59,11 @@ public static class DependencyInjection
 
         services.AddOptions<BookingOptions>()
             .Bind(configuration.GetSection(BookingOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddOptions<LoyaltyOptions>()
+            .Bind(configuration.GetSection(LoyaltyOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
 

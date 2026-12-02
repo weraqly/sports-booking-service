@@ -25,6 +25,6 @@ public static class DatabaseInitializer
 
         var seedUsers = configuration.GetSection("Seed:Users").Get<List<SeedUser>>() ?? [];
         var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-        await UserSeeder.SeedAsync(context, passwordHasher, seedUsers, cancellationToken);
+        await UserSeeder.SeedAsync(context, passwordHasher, seedUsers, clock.UtcNow, cancellationToken);
     }
 }

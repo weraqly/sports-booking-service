@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SportsBooking.Application.Abstractions.Security;
+using SportsBooking.Application.Loyalty;
 using SportsBooking.Domain.Entities;
 using SportsBooking.Domain.Enums;
 
@@ -11,6 +12,8 @@ public sealed class SeedUser
     public string Password { get; set; } = string.Empty;
     public string FullName { get; set; } = string.Empty;
     public UserRole Role { get; set; } = UserRole.User;
+    public LoyaltyCardType CardType { get; set; } = LoyaltyCardType.Standard;
+    public int BonusPoints { get; set; }
 }
 
 public static class UserSeeder
@@ -19,6 +22,7 @@ public static class UserSeeder
         AppDbContext context,
         IPasswordHasher passwordHasher,
         IEnumerable<SeedUser> seedUsers,
+        DateTime utcNow,
         CancellationToken cancellationToken = default)
     {
         foreach (var seed in seedUsers)
@@ -35,7 +39,20 @@ public static class UserSeeder
                 continue;
             }
 
-            context.Users.Add(new User(email, passwordHasher.Hash(seed.Password), seed.FullName, seed.Role));
+            var user = new User(email, passwordHasher.Hash(seed.Password), seed.FullName, seed.Role);
+            context.Users.Add(user);
+
+            if (seed.Role == UserRole.User)
+            {
+                var card = new LoyaltyCard(user.Id, LoyaltyCardNumber.Generate(), seed.CardType, utcNow);
+
+                if (seed.BonusPoints > 0)
+                {
+                    card.Adjust(seed.BonusPoints, LoyaltyCardIssuer.WelcomeDescription, utcNow);
+                }
+
+                context.LoyaltyCards.Add(card);
+            }
         }
 
         await context.SaveChangesAsync(cancellationToken);
