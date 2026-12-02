@@ -127,15 +127,33 @@ public class PricingTests : IDisposable
     }
 
     [Theory]
-    [InlineData(LoyaltyCardType.Standard, 0, 25)]
-    [InlineData(LoyaltyCardType.Premium, 50, 45)]
-    [InlineData(LoyaltyCardType.Corporate, 75, 12)]
-    public void Strategies_DefineDiscountAndBonus(LoyaltyCardType type, int discount, int bonus)
+    [InlineData(LoyaltyCardType.Standard, 0, 35, 10)]
+    [InlineData(LoyaltyCardType.Premium, 50, 70, 20)]
+    [InlineData(LoyaltyCardType.Corporate, 75, 30, 15)]
+    public void Strategies_DefineDiscountAndBonus(LoyaltyCardType type, int discount, int bonusFor500, int bonusForFree)
     {
         var strategy = Strategies.Resolve(type);
 
         Assert.Equal(discount, strategy.CalculateDiscount(500m)?.Amount ?? 0m);
-        Assert.Equal(bonus, strategy.CalculateBonusPoints(type == LoyaltyCardType.Standard ? 500m : 450m - (type == LoyaltyCardType.Corporate ? 25m : 0m)));
+        Assert.Equal(bonusFor500, strategy.CalculateBonusPoints(500m));
+        Assert.Equal(bonusForFree, strategy.CalculateBonusPoints(0m));
+    }
+
+    [Fact]
+    public async Task BonusPoints_AreCappedByBalanceAndShareOfPrice()
+    {
+        var slot = await SeedAsync(HallType.Gym, section: true);
+        await using var context = _database.CreateContext();
+        var calculator = BookingPriceCalculatorFactory.Create(
+            new MembershipRepository(context), Strategies, new Repository<Promotion>(context), 50);
+
+        var capped = await calculator.CalculateAsync(new PricingContext(_user, slot, LoyaltyCardType.Standard, Now, 500, 300));
+        var byBalance = await calculator.CalculateAsync(new PricingContext(_user, slot, LoyaltyCardType.Standard, Now, 40, 300));
+
+        Assert.Equal(100, capped.BonusPointsUsed);
+        Assert.Equal(100m, capped.FinalPrice);
+        Assert.Equal(40, byBalance.BonusPointsUsed);
+        Assert.Equal(160m, byBalance.FinalPrice);
     }
 
     [Fact]
