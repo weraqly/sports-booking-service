@@ -58,6 +58,7 @@ public sealed class BookingBuilder
             _quote.MembershipId,
             _quote.PromotionId,
             _notes,
-            createdAt);
+            createdAt,
+            _quote.BonusPointsUsed);
     }
 }

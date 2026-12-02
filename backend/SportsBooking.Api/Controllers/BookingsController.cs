@@ -16,8 +16,8 @@ public class BookingsController(IBookingFacade bookings, IPaymentService payment
         bookings.ListMineAsync(filter, cancellationToken);
 
     [HttpGet("quote")]
-    public Task<PriceQuoteDto> Quote([FromQuery] Guid timeSlotId, CancellationToken cancellationToken) =>
-        bookings.QuoteAsync(timeSlotId, cancellationToken);
+    public Task<PriceQuoteDto> Quote([FromQuery] Guid timeSlotId, [FromQuery] int? bonusPoints, CancellationToken cancellationToken) =>
+        bookings.QuoteAsync(timeSlotId, bonusPoints ?? 0, cancellationToken);
 
     [HttpGet("{id:guid}")]
     public Task<BookingDto> Get(Guid id, CancellationToken cancellationToken) =>

@@ -7,6 +7,7 @@ public interface ILoyaltyPricingStrategy
     LoyaltyCardType CardType { get; }
     decimal DiscountPercent { get; }
     decimal BonusPercent { get; }
+    int PointsPerBooking { get; }
     PriceAdjustment? CalculateDiscount(decimal price);
     int CalculateBonusPoints(decimal paidAmount);
 }

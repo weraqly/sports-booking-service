@@ -35,7 +35,8 @@ public class BookingFacade(
 
         var context = new BookingValidationContext(user, slot, clock.UtcNow);
         await validationChain.ValidateAsync(context, cancellationToken);
-        var quote = await CalculateQuoteAsync(user, slot, context.Now, cancellationToken);
+        var card = await loyaltyCards.GetByUserIdAsync(user.Id, cancellationToken);
+        var quote = await CalculateQuoteAsync(user, slot, card, request.BonusPoints ?? 0, context.Now, cancellationToken);
 
         if (quote.MembershipId is { } membershipId)
         {
@@ -51,6 +52,11 @@ public class BookingFacade(
             .CreatedAt(context.Now)
             .Build();
 
+        if (quote.BonusPointsUsed > 0)
+        {
+            card!.Redeem(quote.BonusPointsUsed, "Оплата бронювання бонусами", context.Now, booking.Id);
+        }
+
         slot.Reserve();
         await bookings.AddAsync(booking, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -58,14 +64,15 @@ public class BookingFacade(
         return await queries.GetAsync(booking.Id, userId, cancellationToken);
     }
 
-    public async Task<PriceQuoteDto> QuoteAsync(Guid timeSlotId, CancellationToken cancellationToken = default)
+    public async Task<PriceQuoteDto> QuoteAsync(Guid timeSlotId, int bonusPoints = 0, CancellationToken cancellationToken = default)
     {
         var userId = currentUser.RequiredId;
         var user = await users.GetByIdAsync(userId, cancellationToken) ?? throw new NotFoundException(nameof(User), userId);
         var slot = await timeSlots.GetWithDetailsAsync(timeSlotId, cancellationToken)
             ?? throw new NotFoundException(nameof(TimeSlot), timeSlotId);
 
-        return PriceQuoteDto.From(slot.Id, await CalculateQuoteAsync(user, slot, clock.UtcNow, cancellationToken));
+        var card = await loyaltyCards.GetByUserIdAsync(user.Id, cancellationToken);
+        return PriceQuoteDto.From(slot.Id, await CalculateQuoteAsync(user, slot, card, bonusPoints, clock.UtcNow, cancellationToken));
     }
 
     public async Task<BookingDto> ConfirmAsync(Guid bookingId, CancellationToken cancellationToken = default)
@@ -131,11 +138,11 @@ public class BookingFacade(
     public Task<IReadOnlyList<BookingDto>> ListAllAsync(BookingFilter filter, CancellationToken cancellationToken = default) =>
         queries.ListAsync(filter, cancellationToken);
 
-    private async Task<PriceQuote> CalculateQuoteAsync(User user, TimeSlot slot, DateTime now, CancellationToken cancellationToken)
+    private Task<PriceQuote> CalculateQuoteAsync(
+        User user, TimeSlot slot, LoyaltyCard? card, int bonusPoints, DateTime now, CancellationToken cancellationToken)
     {
-        var card = await loyaltyCards.GetByUserIdAsync(user.Id, cancellationToken);
-        var context = new PricingContext(user, slot, card?.Type ?? LoyaltyCardType.Standard, now);
-        return await priceCalculator.CalculateAsync(context, cancellationToken);
+        var context = new PricingContext(user, slot, card?.Type ?? LoyaltyCardType.Standard, now, card?.BonusBalance ?? 0, Math.Max(0, bonusPoints));
+        return priceCalculator.CalculateAsync(context, cancellationToken);
     }
 
     private async Task<Booking> LoadOwnAsync(Guid bookingId, CancellationToken cancellationToken)

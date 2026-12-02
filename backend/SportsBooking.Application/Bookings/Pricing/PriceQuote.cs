@@ -6,7 +6,8 @@ public sealed record PriceQuote(
     decimal BasePrice,
     IReadOnlyList<PriceAdjustment> Adjustments,
     Guid? PromotionId = null,
-    Guid? MembershipId = null)
+    Guid? MembershipId = null,
+    int BonusPointsUsed = 0)
 {
     public decimal DiscountAmount => Math.Min(BasePrice, Adjustments.Sum(a => a.Amount));
 

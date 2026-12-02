@@ -7,8 +7,9 @@ public sealed record PriceQuoteDto(
     decimal FinalPrice,
     IReadOnlyList<PriceAdjustment> Adjustments,
     Guid? MembershipId,
-    Guid? PromotionId)
+    Guid? PromotionId,
+    int BonusPointsUsed)
 {
     public static PriceQuoteDto From(Guid timeSlotId, PriceQuote quote) =>
-        new(timeSlotId, quote.BasePrice, quote.DiscountAmount, quote.FinalPrice, quote.Adjustments, quote.MembershipId, quote.PromotionId);
+        new(timeSlotId, quote.BasePrice, quote.DiscountAmount, quote.FinalPrice, quote.Adjustments, quote.MembershipId, quote.PromotionId, quote.BonusPointsUsed);
 }

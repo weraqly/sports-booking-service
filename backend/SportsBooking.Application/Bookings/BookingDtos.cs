@@ -17,6 +17,7 @@ public sealed record BookingDto(
     Guid? MembershipId,
     Guid? PromotionId,
     int BonusPointsEarned,
+    int BonusPointsUsed,
     string? Notes,
     string? CancellationReason,
     DateTime CreatedAt,
@@ -40,7 +41,8 @@ public sealed record BookingFilter
 
 public sealed record CreateBookingRequest(
     Guid TimeSlotId,
-    [StringLength(1000)] string? Notes);
+    [StringLength(1000)] string? Notes,
+    [Range(0, 1_000_000)] int? BonusPoints = null);
 
 public sealed record CancelBookingRequest([StringLength(500)] string? Reason);
 

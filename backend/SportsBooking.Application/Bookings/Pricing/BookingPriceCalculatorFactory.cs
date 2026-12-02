@@ -9,13 +9,15 @@ public static class BookingPriceCalculatorFactory
     public static IBookingPriceCalculator Create(
         IMembershipRepository memberships,
         ILoyaltyPricingStrategyResolver strategies,
-        IRepository<Promotion> promotions)
+        IRepository<Promotion> promotions,
+        int maxBonusSharePercent = 50)
     {
         IBookingPriceCalculator calculator = new BasePriceCalculator();
         calculator = new MembershipCoverageDecorator(calculator, memberships);
         calculator = new PremiumPoolAccessDecorator(calculator);
         calculator = new LoyaltyDiscountDecorator(calculator, strategies);
         calculator = new PromotionDiscountDecorator(calculator, promotions);
+        calculator = new BonusPointsDecorator(calculator, maxBonusSharePercent);
         return calculator;
     }
 }
