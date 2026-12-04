@@ -10,6 +10,8 @@ using SportsBooking.Application.Bookings;
 using SportsBooking.Application.Catalog;
 using SportsBooking.Application.Loyalty;
 using SportsBooking.Application.Memberships;
+using SportsBooking.Application.Notifications;
+using SportsBooking.Infrastructure.Notifications;
 using SportsBooking.Application.Payments;
 using SportsBooking.Infrastructure.BackgroundJobs;
 using SportsBooking.Infrastructure.Payments;
@@ -44,6 +46,7 @@ public static class DependencyInjection
         services.AddScoped<IMembershipRepository, MembershipRepository>();
         services.AddSingleton<FakePayClient>();
         services.AddSingleton<IPaymentGateway, FakePayGatewayAdapter>();
+        services.AddScoped<INotificationDeliveryChannel, EmailLogNotificationChannel>();
         services.AddScoped<IBookingQueries, BookingQueries>();
         services.AddScoped<ICatalogQueries, CatalogQueries>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -61,6 +64,16 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(BookingOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
+
+        services.AddOptions<NotificationOptions>()
+            .Bind(configuration.GetSection(NotificationOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        if (configuration.GetValue("Notifications:ReminderWorkerEnabled", true))
+        {
+            services.AddHostedService<TrainingReminderWorker>();
+        }
 
         services.AddOptions<LoyaltyOptions>()
             .Bind(configuration.GetSection(LoyaltyOptions.SectionName))

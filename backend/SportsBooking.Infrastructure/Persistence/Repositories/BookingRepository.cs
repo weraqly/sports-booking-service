@@ -36,4 +36,12 @@ public class BookingRepository(AppDbContext context) : Repository<Booking>(conte
             .Include(b => b.Membership)
             .Where(b => b.Status == BookingStatus.Confirmed && b.TimeSlot!.EndsAt <= moment)
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Booking>> ListConfirmedWithoutReminderStartingBetweenAsync(DateTime from, DateTime to, CancellationToken cancellationToken = default) =>
+        await Set.Include(b => b.TimeSlot)
+            .Where(b => b.Status == BookingStatus.Confirmed
+                && b.ReminderSentAt == null
+                && b.TimeSlot!.StartsAt > from
+                && b.TimeSlot.StartsAt <= to)
+            .ToListAsync(cancellationToken);
 }

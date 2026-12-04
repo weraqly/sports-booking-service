@@ -12,7 +12,11 @@ using SportsBooking.Application.Loyalty;
 using SportsBooking.Application.Loyalty.Handlers;
 using SportsBooking.Application.Memberships;
 using SportsBooking.Application.Memberships.Factories;
+using SportsBooking.Application.Notifications;
+using SportsBooking.Application.Notifications.Handlers;
+using SportsBooking.Application.Notifications.Templates;
 using SportsBooking.Application.Payments;
+using SportsBooking.Application.Promotions;
 using SportsBooking.Application.Users;
 using SportsBooking.Domain.Entities;
 using SportsBooking.Domain.Events;
@@ -61,6 +65,26 @@ public static class DependencyInjection
         services.AddScoped<IDomainEventHandler<BookingCancelledEvent>, RefundBonusOnBookingCancelled>();
         services.AddScoped<IDomainEventHandler<BonusPointsAccruedEvent>, UpgradeCardOnBonusAccrued>();
         services.AddScoped<IDomainEventHandler<MembershipPaidEvent>, AssignCorporateCardOnMembershipPaid>();
+
+        services.AddScoped<IPromotionService, PromotionService>();
+
+        services.AddScoped<NotificationTemplateServices>();
+        services.AddScoped<BookingConfirmedNotification>();
+        services.AddScoped<BookingCancelledNotification>();
+        services.AddScoped<TrainingReminderNotification>();
+        services.AddScoped<BonusAccruedNotification>();
+        services.AddScoped<CardUpgradedNotification>();
+        services.AddScoped<NewSectionNotification>();
+        services.AddScoped<PromotionNotification>();
+        services.AddScoped<AnnouncementNotification>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<ITrainingReminderService, TrainingReminderService>();
+        services.AddScoped<IDomainEventHandler<BookingConfirmedEvent>, NotifyOnBookingConfirmed>();
+        services.AddScoped<IDomainEventHandler<BookingCancelledEvent>, NotifyOnBookingCancelled>();
+        services.AddScoped<IDomainEventHandler<BonusPointsAccruedEvent>, NotifyOnBonusAccrued>();
+        services.AddScoped<IDomainEventHandler<LoyaltyCardUpgradedEvent>, NotifyOnCardUpgraded>();
+        services.AddScoped<IDomainEventHandler<SectionCreatedEvent>, NotifyOnSectionCreated>();
+        services.AddScoped<IDomainEventHandler<PromotionStartedEvent>, NotifyOnPromotionStarted>();
         return services;
     }
 }
