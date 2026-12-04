@@ -21,6 +21,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Default", $"Data Source={_databasePath};Pooling=False");
         builder.UseSetting("Booking:LifecycleWorkerEnabled", "false");
+        builder.UseSetting("Notifications:ReminderWorkerEnabled", "false");
     }
 
     public async Task<HttpClient> RegisterClientAsync(DateOnly? dateOfBirth = null)

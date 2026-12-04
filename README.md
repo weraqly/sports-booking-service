@@ -176,6 +176,42 @@ JWT-токен видається при реєстрації і вході. У 
 | PUT | /api/admin/loyalty-cards/{id}/type | адміністратор |
 | POST | /api/admin/loyalty-cards/{id}/bonus | адміністратор — нарахувати або списати бали з поясненням |
 
+## Сповіщення та акції
+
+Сповіщення зберігаються в базі й відображаються в особистому кабінеті. Кожне також надсилається через канали доставки `INotificationDeliveryChannel`; навчальна реалізація `EmailLogNotificationChannel` записує лист у журнал.
+
+Усі сповіщення успадковують `NotificationTemplate<TContext>` (Template Method). Базовий клас задає однаковий алгоритм надсилання:
+
+1. знайти одержувачів;
+2. скласти заголовок і текст;
+3. перевірити, чи потрібно надсилати;
+4. зберегти сповіщення й доставити його каналами.
+
+Конкретні класи визначають лише окремі кроки. Проміжні класи `PersonalNotificationTemplate` (один користувач) і `BroadcastNotificationTemplate` (усі клієнти) реалізують пошук одержувачів.
+
+| Сповіщення | Коли надсилається |
+|---|---|
+| BookingConfirmed, BookingCancelled | підтвердження або скасування бронювання |
+| TrainingReminder | за `Notifications:ReminderHoursBefore` годин до заняття, один раз на бронювання |
+| BonusAccrued, CardUpgraded | нарахування балів, зміна типу картки |
+| NewSection, Promotion | створення секції чи акції — усім клієнтам |
+| Announcement | оголошення адміністратора — усім клієнтам |
+
+Нагадування надсилає фонова служба кожні `Notifications:ReminderIntervalMinutes` хвилин; адміністратор може запустити розсилку вручну.
+
+| Метод | Шлях | Доступ |
+|---|---|---|
+| GET | /api/notifications | авторизовані, фільтри `unreadOnly`, `type`, `take` |
+| GET | /api/notifications/unread-count | авторизовані |
+| POST | /api/notifications/{id}/read, /api/notifications/read-all | авторизовані |
+| DELETE | /api/notifications/{id} | авторизовані |
+| GET | /api/promotions | усі — активні й майбутні акції |
+| GET, POST | /api/admin/promotions | адміністратор, фільтри `isActive`, `sportTypeId` |
+| GET, PUT, DELETE | /api/admin/promotions/{id} | адміністратор |
+| POST | /api/admin/promotions/{id}/activate, /deactivate | адміністратор |
+| POST | /api/admin/notifications/announcements | адміністратор |
+| POST | /api/admin/notifications/send-reminders | адміністратор |
+
 ## Тести
 
 ```bash
