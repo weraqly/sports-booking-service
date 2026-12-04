@@ -7,5 +7,7 @@ public enum NotificationType
     TrainingReminder,
     NewSection,
     Promotion,
-    BonusAccrued
+    BonusAccrued,
+    CardUpgraded,
+    Announcement
 }
