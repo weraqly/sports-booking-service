@@ -51,4 +51,6 @@ public class Promotion : AggregateRoot
     public decimal DiscountFor(decimal price) => Math.Round(price * DiscountPercent / 100m, 2);
 
     public void Deactivate() => IsActive = false;
+
+    public void Activate() => IsActive = true;
 }
