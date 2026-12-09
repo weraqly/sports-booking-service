@@ -1,5 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
+import { UnreadProvider } from '../lib/unread'
+import { useUnreadCount } from '../lib/unreadContext'
 
 const navigation = [
   { to: '/sections', label: 'Секції' },
@@ -9,7 +11,16 @@ const navigation = [
 ]
 
 export function Layout() {
+  return (
+    <UnreadProvider>
+      <Shell />
+    </UnreadProvider>
+  )
+}
+
+function Shell() {
   const { user, logout } = useAuth()
+  const { count } = useUnreadCount()
   const navigate = useNavigate()
 
   const handleLogout = () => {
@@ -35,6 +46,15 @@ export function Layout() {
           <div className="topbar-user">
             {user ? (
               <>
+                <NavLink to="/account/notifications" className="bell" aria-label={`Сповіщення: ${count} нових`}>
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path
+                      fill="currentColor"
+                      d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"
+                    />
+                  </svg>
+                  {count > 0 && <span className="bell-count">{count > 99 ? '99+' : count}</span>}
+                </NavLink>
                 <NavLink to="/account" className="nav-link nav-user">
                   {user.fullName}
                 </NavLink>

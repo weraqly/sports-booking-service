@@ -1,4 +1,14 @@
-import type { AgeCategory, HallType, SkillLevel } from '../api/types'
+import type {
+  AgeCategory,
+  BonusTransactionType,
+  BookingStatus,
+  HallType,
+  LoyaltyCardType,
+  MembershipType,
+  NotificationType,
+  PaymentStatus,
+  SkillLevel,
+} from '../api/types'
 
 const TIME_ZONE = 'Europe/Kyiv'
 
@@ -52,3 +62,56 @@ export function pluralize(count: number, one: string, few: string, many: string)
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few
   return many
 }
+
+export const bookingStatusLabels: Record<BookingStatus, string> = {
+  Pending: 'Очікує оплати',
+  Confirmed: 'Підтверджено',
+  Completed: 'Відвідано',
+  Cancelled: 'Скасовано',
+}
+
+export const bookingStatusTones: Record<BookingStatus, 'warning' | 'success' | 'neutral' | 'danger'> = {
+  Pending: 'warning',
+  Confirmed: 'success',
+  Completed: 'neutral',
+  Cancelled: 'danger',
+}
+
+export const paymentStatusLabels: Record<PaymentStatus, string> = {
+  Pending: 'Обробляється',
+  Succeeded: 'Сплачено',
+  Failed: 'Відхилено',
+  Refunded: 'Повернено',
+}
+
+export const membershipTypeLabels: Record<MembershipType, string> = {
+  Single: 'Разовий',
+  Monthly: 'Місячний',
+  Corporate: 'Корпоративний',
+}
+
+export const cardTypeLabels: Record<LoyaltyCardType, string> = {
+  Standard: 'Standard',
+  Premium: 'Premium',
+  Corporate: 'Corporate',
+}
+
+export const bonusTransactionLabels: Record<BonusTransactionType, string> = {
+  Accrual: 'Нарахування',
+  Redemption: 'Списання',
+  Refund: 'Повернення',
+  Adjustment: 'Коригування',
+}
+
+export const notificationTypeLabels: Record<NotificationType, string> = {
+  BookingConfirmed: 'Бронювання',
+  BookingCancelled: 'Бронювання',
+  TrainingReminder: 'Нагадування',
+  NewSection: 'Нова секція',
+  Promotion: 'Акція',
+  BonusAccrued: 'Бонуси',
+  CardUpgraded: 'Картка',
+  Announcement: 'Оголошення',
+}
+
+export const formatPoints = (points: number) => `${points} ${pluralize(Math.abs(points), 'бал', 'бали', 'балів')}`

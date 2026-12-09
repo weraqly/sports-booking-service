@@ -154,3 +154,158 @@ export interface LoginRequest {
   email: string
   password: string
 }
+
+export type BookingStatus = 'Pending' | 'Confirmed' | 'Completed' | 'Cancelled'
+export type PaymentStatus = 'Pending' | 'Succeeded' | 'Failed' | 'Refunded'
+export type PaymentPurpose = 'Booking' | 'Membership'
+export type MembershipType = 'Single' | 'Monthly' | 'Corporate'
+export type LoyaltyCardType = 'Standard' | 'Premium' | 'Corporate'
+export type BonusTransactionType = 'Accrual' | 'Redemption' | 'Refund' | 'Adjustment'
+export type NotificationType =
+  | 'BookingConfirmed'
+  | 'BookingCancelled'
+  | 'TrainingReminder'
+  | 'NewSection'
+  | 'Promotion'
+  | 'BonusAccrued'
+  | 'CardUpgraded'
+  | 'Announcement'
+
+export interface Booking {
+  id: string
+  userId: string
+  userFullName: string
+  userEmail: string
+  status: BookingStatus
+  type: BookingType
+  basePrice: number
+  discountAmount: number
+  finalPrice: number
+  membershipId: string | null
+  promotionId: string | null
+  bonusPointsEarned: number
+  bonusPointsUsed: number
+  notes: string | null
+  cancellationReason: string | null
+  createdAt: string
+  confirmedAt: string | null
+  cancelledAt: string | null
+  completedAt: string | null
+  canCancel: boolean
+  requiresPayment: boolean
+  slot: TimeSlot
+}
+
+export interface PriceAdjustment {
+  code: string
+  description: string
+  amount: number
+}
+
+export interface PriceQuote {
+  timeSlotId: string
+  basePrice: number
+  discountAmount: number
+  finalPrice: number
+  adjustments: PriceAdjustment[]
+  membershipId: string | null
+  promotionId: string | null
+  bonusPointsUsed: number
+}
+
+export interface Payment {
+  id: string
+  userId: string
+  purpose: PaymentPurpose
+  bookingId: string | null
+  membershipId: string | null
+  amount: number
+  status: PaymentStatus
+  provider: string | null
+  externalTransactionId: string | null
+  failureReason: string | null
+  createdAt: string
+  completedAt: string | null
+}
+
+export interface BookingPaymentResult {
+  payment: Payment
+  booking: Booking
+}
+
+export interface MembershipPlan {
+  type: MembershipType
+  title: string
+  description: string | null
+  price: number
+  validDays: number
+  visits: number | null
+  requiresCompany: boolean
+}
+
+export interface Membership {
+  id: string
+  type: MembershipType
+  title: string
+  startsAt: string
+  expiresAt: string
+  visitsLeft: number | null
+  price: number
+  companyName: string | null
+  isPaid: boolean
+  isCancelled: boolean
+  isActive: boolean
+}
+
+export interface MembershipPaymentResult {
+  payment: Payment
+  membership: Membership
+}
+
+export interface LoyaltyBenefits {
+  discountPercent: number
+  bonusPercent: number
+  pointsPerBooking: number
+  freePoolAccess: boolean
+}
+
+export interface BonusTransaction {
+  id: string
+  points: number
+  type: BonusTransactionType
+  description: string
+  bookingId: string | null
+  createdAt: string
+}
+
+export interface LoyaltyCard {
+  id: string
+  userId: string
+  number: string
+  type: LoyaltyCardType
+  bonusBalance: number
+  totalEarned: number
+  issuedAt: string
+  benefits: LoyaltyBenefits
+  pointsToPremium: number | null
+  maxBonusSharePercent: number
+  recentTransactions: BonusTransaction[]
+}
+
+export interface Notification {
+  id: string
+  type: NotificationType
+  title: string
+  message: string
+  relatedEntityId: string | null
+  createdAt: string
+  isRead: boolean
+  readAt: string | null
+}
+
+export interface UpdateProfileRequest {
+  fullName: string
+  phone: string | null
+  dateOfBirth: string | null
+  preferences: string | null
+}
