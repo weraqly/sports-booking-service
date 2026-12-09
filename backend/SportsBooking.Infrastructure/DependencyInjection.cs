@@ -13,7 +13,9 @@ using SportsBooking.Application.Memberships;
 using SportsBooking.Application.Notifications;
 using SportsBooking.Infrastructure.Notifications;
 using SportsBooking.Application.Payments;
+using SportsBooking.Application.Abstractions.Files;
 using SportsBooking.Infrastructure.BackgroundJobs;
+using SportsBooking.Infrastructure.Files;
 using SportsBooking.Infrastructure.Payments;
 using SportsBooking.Infrastructure.Payments.FakePay;
 using SportsBooking.Infrastructure.Events;
@@ -47,6 +49,12 @@ public static class DependencyInjection
         services.AddSingleton<FakePayClient>();
         services.AddSingleton<IPaymentGateway, FakePayGatewayAdapter>();
         services.AddScoped<INotificationDeliveryChannel, EmailLogNotificationChannel>();
+
+        var uploadsPath = configuration.GetValue("Storage:UploadsPath", "uploads")!;
+        var fileStorage = new LocalFileStorage(Path.IsPathRooted(uploadsPath) ? uploadsPath : Path.Combine(contentRootPath, uploadsPath));
+        Directory.CreateDirectory(fileStorage.RootPath);
+        services.AddSingleton(fileStorage);
+        services.AddSingleton<IFileStorage>(fileStorage);
         services.AddScoped<IBookingQueries, BookingQueries>();
         services.AddScoped<ICatalogQueries, CatalogQueries>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();

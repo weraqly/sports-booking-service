@@ -1,9 +1,11 @@
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.FileProviders;
 using SportsBooking.Api.Errors;
 using SportsBooking.Api.Security;
 using SportsBooking.Application;
 using SportsBooking.Application.Abstractions.Security;
 using SportsBooking.Infrastructure;
+using SportsBooking.Infrastructure.Files;
 using SportsBooking.Infrastructure.Persistence;
 
 const string FrontendCorsPolicy = "Frontend";
@@ -44,6 +46,12 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(app.Services.GetRequiredService<LocalFileStorage>().RootPath),
+    RequestPath = LocalFileStorage.RequestPath
+});
 
 app.UseCors(FrontendCorsPolicy);
 app.UseAuthentication();

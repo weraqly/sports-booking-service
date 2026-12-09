@@ -22,6 +22,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Default", $"Data Source={_databasePath};Pooling=False");
         builder.UseSetting("Booking:LifecycleWorkerEnabled", "false");
         builder.UseSetting("Notifications:ReminderWorkerEnabled", "false");
+        builder.UseSetting("Storage:UploadsPath", Path.Combine(Path.GetTempPath(), $"sportsbooking-uploads-{Guid.NewGuid():N}"));
     }
 
     public async Task<HttpClient> RegisterClientAsync(DateOnly? dateOfBirth = null)
