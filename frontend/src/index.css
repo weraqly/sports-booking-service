@@ -781,6 +781,630 @@ textarea:focus {
   padding: 32px;
 }
 
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 16px 16px;
+  background: rgba(15, 23, 42, 0.45);
+  overflow-y: auto;
+}
+
+.modal {
+  width: 100%;
+  max-width: 520px;
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  outline: none;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-close {
+  border: none;
+  background: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.form-actions-start {
+  justify-content: flex-start;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.booking-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-small);
+  background: var(--surface-muted);
+}
+
+.booking-summary .muted::first-letter {
+  text-transform: uppercase;
+}
+
+.price-breakdown {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+}
+
+.price-breakdown dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-row-discount {
+  display: contents;
+  color: var(--accent-strong);
+}
+
+.price-total {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.points-input {
+  display: grid;
+  grid-template-columns: 1fr 90px;
+  gap: 12px;
+  align-items: center;
+}
+
+.points-input input[type='range'] {
+  padding: 0;
+  border: none;
+  accent-color: var(--accent);
+}
+
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.choice-list legend {
+  margin-bottom: 8px;
+}
+
+.choice {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.choice input {
+  width: auto;
+  margin-top: 4px;
+  accent-color: var(--accent);
+}
+
+.choice span {
+  display: flex;
+  flex-direction: column;
+}
+
+.choice-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.checkbox {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: auto;
+  accent-color: var(--accent);
+}
+
+.bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--text-muted);
+}
+
+.bell:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.bell-count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.account {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.account-nav {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.account-user {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.account-user div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.account-user .muted {
+  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.account-tab {
+  padding: 9px 12px;
+  border-radius: var(--radius-small);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.account-tab:hover {
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.account-tab.active {
+  background: var(--surface);
+  color: var(--accent-strong);
+  box-shadow: var(--shadow);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.stat {
+  gap: 4px;
+}
+
+.stat .muted {
+  font-size: 0.88rem;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-muted);
+  border-radius: 10px;
+  align-self: flex-start;
+}
+
+.segment {
+  border: none;
+  background: none;
+  padding: 7px 14px;
+  border-radius: 7px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.segment-active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.booking-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.booking-card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.booking-when {
+  font-weight: 600;
+}
+
+.booking-when::first-letter {
+  text-transform: uppercase;
+}
+
+.booking-card-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.booking-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.9rem;
+}
+
+.booking-price strong {
+  font-size: 1.1rem;
+}
+
+.price-old {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.points-earned {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.booking-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.row-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.row-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.plan .button {
+  margin-top: auto;
+}
+
+.plan-price {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.loyalty-top {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 20px;
+}
+
+.loyalty-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  gap: 8px;
+  min-height: 200px;
+  padding: 22px;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(135deg, #334155, #64748b);
+  box-shadow: var(--shadow-hover);
+}
+
+.loyalty-card-premium {
+  background: linear-gradient(135deg, #1f2937, #b45309);
+}
+
+.loyalty-card-corporate {
+  background: linear-gradient(135deg, #0b5c56, #0f766e);
+}
+
+.loyalty-card-brand {
+  font-weight: 700;
+}
+
+.loyalty-card-type {
+  text-align: right;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.loyalty-card-balance {
+  grid-column: 1 / -1;
+  align-self: center;
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+.loyalty-card-number {
+  font-family: ui-monospace, Menlo, monospace;
+  letter-spacing: 1px;
+}
+
+.loyalty-card-since {
+  text-align: right;
+  opacity: 0.8;
+  font-size: 0.85rem;
+}
+
+.benefits {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+}
+
+.table th,
+.table td {
+  padding: 11px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--surface-muted);
+  vertical-align: top;
+}
+
+.table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+  background: #fafbfc;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.row-current td {
+  background: var(--accent-soft);
+}
+
+.positive {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.negative {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.mono {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.82rem;
+}
+
+.table .mono {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notifications {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notification {
+  display: flex;
+  align-items: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+}
+
+.notification-unread {
+  border-left: 4px solid var(--accent);
+}
+
+.notification-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notification-unread .notification-body strong {
+  color: var(--accent-strong);
+}
+
+.notification-meta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.notification-delete {
+  border: none;
+  background: none;
+  padding: 10px 14px;
+  font-size: 1.3rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.notification-delete:hover {
+  color: var(--danger);
+}
+
+.profile-photo {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .account,
+  .loyalty-top,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .account-nav {
+    position: static;
+  }
+
+  .account-tabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .booking-card {
+    flex-direction: column;
+  }
+
+  .booking-card-side {
+    align-items: flex-start;
+  }
+
+  .booking-price {
+    align-items: flex-start;
+  }
+}
+
 @media (max-width: 860px) {
   .hero,
   .details {
