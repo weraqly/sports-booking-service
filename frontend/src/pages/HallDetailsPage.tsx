@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router'
 import { catalogApi } from '../api/catalog'
+import { BookButton } from '../components/BookButton'
 import { Badge, ErrorMessage } from '../components/Feedback'
 import { Loader } from '../components/Loader'
 import { SlotList } from '../components/SlotList'
@@ -52,7 +53,7 @@ export function HallDetailsPage() {
       </section>
       <section className="stack">
         <h2>Вільний час для оренди</h2>
-        {slots.loading ? <Loader /> : slots.error ? <ErrorMessage message={slots.error} onRetry={slots.reload} /> : <SlotList slots={slots.data ?? []} />}
+        {!slots.data && slots.loading ? <Loader /> : slots.error ? <ErrorMessage message={slots.error} onRetry={slots.reload} /> : <SlotList slots={slots.data ?? []} renderAction={(slot) => <BookButton slot={slot} onBooked={slots.reload} />} />}
       </section>
       {hallSections.length > 0 && (
         <section className="stack">

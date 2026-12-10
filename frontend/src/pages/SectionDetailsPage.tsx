@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router'
 import { catalogApi } from '../api/catalog'
+import { BookButton } from '../components/BookButton'
 import { Badge, ErrorMessage } from '../components/Feedback'
 import { Loader } from '../components/Loader'
 import { SlotList } from '../components/SlotList'
@@ -10,8 +11,8 @@ export function SectionDetailsPage() {
   const { id = '' } = useParams()
   const details = useAsync(() => catalogApi.section(id), [id])
 
-  if (details.loading) return <Loader />
-  if (details.error || !details.data) return <ErrorMessage message={details.error ?? 'Секцію не знайдено.'} onRetry={details.reload} />
+  if (!details.data && details.loading) return <Loader />
+  if (!details.data) return <ErrorMessage message={details.error ?? 'Секцію не знайдено.'} onRetry={details.reload} />
 
   const { section, upcomingSlots } = details.data
 
@@ -51,7 +52,7 @@ export function SectionDetailsPage() {
       </section>
       <section className="stack">
         <h2>Розклад</h2>
-        <SlotList slots={upcomingSlots} />
+        <SlotList slots={upcomingSlots} renderAction={(slot) => <BookButton slot={slot} onBooked={details.reload} />} />
       </section>
     </div>
   )
