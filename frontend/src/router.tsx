@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router'
-import { GuestOnly, RequireAuth } from './auth/guards'
+import { GuestOnly, RequireAdmin, RequireAuth } from './auth/guards'
 import { Layout } from './components/Layout'
 import { CenterDetailsPage } from './pages/CenterDetailsPage'
 import { CentersPage } from './pages/CentersPage'
@@ -14,6 +14,20 @@ import { SectionsPage } from './pages/SectionsPage'
 import { TrainerDetailsPage } from './pages/TrainerDetailsPage'
 import { TrainersPage } from './pages/TrainersPage'
 import { AccountLayout } from './pages/account/AccountLayout'
+import { AdminBookingsPage } from './pages/admin/AdminBookingsPage'
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
+import { AdminLayout } from './pages/admin/AdminLayout'
+import { AdminPaymentsPage } from './pages/admin/AdminPaymentsPage'
+import { AnnouncementsAdminPage } from './pages/admin/AnnouncementsAdminPage'
+import { CentersAdminPage } from './pages/admin/CentersAdminPage'
+import { HallsAdminPage } from './pages/admin/HallsAdminPage'
+import { LoyaltyAdminPage } from './pages/admin/LoyaltyAdminPage'
+import { PromotionsAdminPage } from './pages/admin/PromotionsAdminPage'
+import { ScheduleAdminPage } from './pages/admin/ScheduleAdminPage'
+import { SectionsAdminPage } from './pages/admin/SectionsAdminPage'
+import { SportTypesAdminPage } from './pages/admin/SportTypesAdminPage'
+import { TrainersAdminPage } from './pages/admin/TrainersAdminPage'
+import { UsersAdminPage } from './pages/admin/UsersAdminPage'
 import { BookingsPage } from './pages/account/BookingsPage'
 import { LoyaltyPage } from './pages/account/LoyaltyPage'
 import { MembershipsPage } from './pages/account/MembershipsPage'
@@ -56,6 +70,30 @@ export const router = createBrowserRouter([
               { path: 'payments', element: <PaymentsPage /> },
               { path: 'notifications', element: <NotificationsPage /> },
               { path: 'profile', element: <ProfilePage /> },
+            ],
+          },
+        ],
+      },
+      {
+        element: <RequireAdmin />,
+        children: [
+          {
+            path: 'admin',
+            element: <AdminLayout />,
+            children: [
+              { index: true, element: <AdminDashboardPage /> },
+              { path: 'schedule', element: <ScheduleAdminPage /> },
+              { path: 'bookings', element: <AdminBookingsPage /> },
+              { path: 'payments', element: <AdminPaymentsPage /> },
+              { path: 'centers', element: <CentersAdminPage /> },
+              { path: 'halls', element: <HallsAdminPage /> },
+              { path: 'sections', element: <SectionsAdminPage /> },
+              { path: 'trainers', element: <TrainersAdminPage /> },
+              { path: 'sport-types', element: <SportTypesAdminPage /> },
+              { path: 'users', element: <UsersAdminPage /> },
+              { path: 'loyalty', element: <LoyaltyAdminPage /> },
+              { path: 'promotions', element: <PromotionsAdminPage /> },
+              { path: 'announcements', element: <AnnouncementsAdminPage /> },
             ],
           },
         ],

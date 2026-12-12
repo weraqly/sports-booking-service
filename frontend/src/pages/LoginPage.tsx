@@ -21,8 +21,9 @@ export function LoginPage() {
     setError(null)
 
     try {
-      await login({ email: email.trim(), password })
-      navigate(safeRedirect(params.get('redirect')), { replace: true })
+      const user = await login({ email: email.trim(), password })
+      const redirect = params.get('redirect')
+      navigate(redirect ? safeRedirect(redirect) : user.role === 'Admin' ? '/admin' : '/', { replace: true })
     } catch (reason) {
       setError(errorMessage(reason))
     } finally {

@@ -19,7 +19,7 @@ export function Layout() {
 }
 
 function Shell() {
-  const { user, logout } = useAuth()
+  const { user, isAdmin, logout } = useAuth()
   const { count } = useUnreadCount()
   const navigate = useNavigate()
 
@@ -44,7 +44,16 @@ function Shell() {
             ))}
           </nav>
           <div className="topbar-user">
-            {user ? (
+            {user && isAdmin ? (
+              <>
+                <NavLink to="/admin" className="nav-link nav-user">
+                  Адмін-панель
+                </NavLink>
+                <button type="button" className="button button-small button-ghost" onClick={handleLogout}>
+                  Вийти
+                </button>
+              </>
+            ) : user ? (
               <>
                 <NavLink to="/account/notifications" className="bell" aria-label={`Сповіщення: ${count} нових`}>
                   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">

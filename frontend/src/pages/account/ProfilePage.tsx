@@ -63,8 +63,7 @@ export function ProfilePage() {
       setUser(await profileApi.uploadPhoto(file))
       setPhotoState({})
     } catch (reason) {
-      const error = toApiError(reason)
-      setPhotoState({ error: error.fieldErrors.file?.[0] ?? error.message })
+      setPhotoState({ error: errorMessage(reason) })
     } finally {
       if (fileInput.current) fileInput.current.value = ''
     }
