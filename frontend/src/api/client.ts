@@ -73,6 +73,40 @@ const codeMessages: Record<string, string> = {
   invalid_token: 'Некоректні дані картки.',
 }
 
+const detailMessages: Record<string, string> = {
+  'A paid membership cannot be cancelled online. Please contact the administrator.': 'Оплачений абонемент не можна скасувати онлайн. Зверніться до адміністратора.',
+  'A time slot with bookings cannot be deleted.': 'Слот, на який є бронювання, не можна видалити.',
+  'A time slot with bookings cannot be rescheduled.': 'Слот, на який є бронювання, не можна перенести.',
+  'A user with this email already exists.': 'Користувач із таким email уже існує.',
+  'Delete or move the halls of this center first.': 'Спочатку видаліть зали цього центру.',
+  'Only a pending booking can be paid.': 'Оплатити можна лише бронювання, що очікує оплати.',
+  'The hall cannot be changed while the section has a schedule.': 'Зал не можна змінити, поки в секції є розклад.',
+  'The hall has sections or a schedule. Deactivate it instead.': 'У залі є секції або розклад. Деактивуйте його замість видалення.',
+  'The hall is already scheduled for this time.': 'На цей час зал уже зайнятий.',
+  'The section has a schedule. Deactivate it instead.': 'У секції є розклад. Деактивуйте її замість видалення.',
+  'The sport type is used by halls, trainers or sections.': 'Вид спорту використовується в залах, секціях або в тренерів.',
+  'This booking is free. Confirm it without payment.': 'Це бронювання безкоштовне — підтвердьте його без оплати.',
+  'This membership cannot be paid.': 'Цей абонемент не можна оплатити.',
+  'You cannot remove the administrator role from yourself.': 'Не можна зняти роль адміністратора із себе.',
+  'Only JPEG, PNG or WebP images are allowed.': 'Підтримуються лише JPEG, PNG і WebP.',
+  'The file is empty.': 'Файл порожній.',
+  'The photo must not exceed 2 MB.': 'Фото має бути не більше 2 МБ.',
+  'The end must be later than the start.': 'Кінець має бути пізніше за початок.',
+  'Specify either a hall or a section.': 'Оберіть зал або секцію.',
+  'The time slot must start in the future.': 'Слот має починатися в майбутньому.',
+  'Current password is incorrect.': 'Поточний пароль неправильний.',
+  'The promotion must end after it starts.': 'Акція має закінчуватися після початку.',
+  'The end date must not be earlier than the start date.': 'Кінцева дата не може бути раніше за початкову.',
+}
+
+export function translateMessage(message: string): string | null {
+  if (detailMessages[message]) return detailMessages[message]
+  if (/does not exist\.$/.test(message)) return 'Обраний запис не знайдено. Оновіть сторінку.'
+  if (/^The period cannot be longer than (\d+) days\.$/.test(message)) return `Період не може бути довшим за ${message.match(/\d+/)![0]} днів.`
+  if (/^Password must be at least/.test(message)) return 'Пароль: щонайменше 8 символів, літери та цифри.'
+  return null
+}
+
 const statusMessages: Record<number, string> = {
   400: 'Перевірте введені дані.',
   401: 'Неправильний email або пароль.',
@@ -95,10 +129,12 @@ export function toApiError(error: unknown): ApiError {
     const { status, data } = error.response
     const code = data?.code ?? null
     const fieldErrors = data?.errors ?? {}
+    const firstFieldError = Object.values(fieldErrors)[0]?.[0]
     const message =
       (code && codeMessages[code]) ||
       (status === 401 ? statusMessages[401] : null) ||
-      data?.detail ||
+      (data?.detail && translateMessage(data.detail)) ||
+      (firstFieldError && translateMessage(firstFieldError)) ||
       statusMessages[status] ||
       'Сталася помилка.'
 

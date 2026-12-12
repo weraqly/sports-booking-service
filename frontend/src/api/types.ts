@@ -309,3 +309,88 @@ export interface UpdateProfileRequest {
   dateOfBirth: string | null
   preferences: string | null
 }
+
+export type DayOfWeek = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday'
+
+export interface AdminLoyaltyCard {
+  id: string
+  userId: string
+  userFullName: string
+  userEmail: string
+  number: string
+  type: LoyaltyCardType
+  bonusBalance: number
+  totalEarned: number
+  issuedAt: string
+}
+
+export interface GeneratedSlots {
+  created: number
+  skipped: number
+  slots: TimeSlot[]
+}
+
+export interface BookingLifecycleResult {
+  expired: number
+  completed: number
+}
+
+export interface SportCenterRequest {
+  name: string
+  city: string
+  address: string
+  phone: string | null
+  description: string | null
+}
+
+export interface HallRequest {
+  sportCenterId?: string
+  sportTypeId: string
+  name: string
+  type: HallType
+  capacity: number
+  pricePerHour: number
+  description: string | null
+  photoUrl: string | null
+  isActive?: boolean
+}
+
+export interface TrainerRequest {
+  sportTypeId: string
+  fullName: string
+  experienceYears: number
+  bio: string | null
+  photoUrl: string | null
+}
+
+export interface SectionRequest {
+  sportTypeId: string
+  hallId: string
+  trainerId: string | null
+  name: string
+  level: SkillLevel
+  ageCategory: AgeCategory
+  maxParticipants: number
+  pricePerVisit: number
+  description: string | null
+  isActive: boolean
+}
+
+export interface PromotionRequest {
+  title: string
+  description: string
+  discountPercent: number
+  startsAt: string
+  endsAt: string
+  sportTypeId: string | null
+}
+
+export interface GenerateSlotsRequest {
+  hallId: string | null
+  sectionId: string | null
+  fromDate: string
+  toDate: string
+  daysOfWeek: DayOfWeek[]
+  startTime: string
+  durationMinutes: number
+}
