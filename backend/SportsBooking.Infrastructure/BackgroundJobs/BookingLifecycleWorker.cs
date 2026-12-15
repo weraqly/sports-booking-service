@@ -15,7 +15,7 @@ public class BookingLifecycleWorker(
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(options.Value.LifecycleIntervalMinutes));
 
-        while (await timer.WaitForNextTickAsync(stoppingToken))
+        do
         {
             try
             {
@@ -33,5 +33,6 @@ public class BookingLifecycleWorker(
                 logger.LogError(exception, "Booking lifecycle processing failed");
             }
         }
+        while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 }
