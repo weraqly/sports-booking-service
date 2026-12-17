@@ -1,0 +1,107 @@
+@startuml patterns-booking
+!include _patterns.iuml
+title Бронювання: Facade, Builder, Chain of Responsibility, State
+
+interface IBookingFacade <<Facade>> {
+  +CreateAsync(request) : BookingDto
+  +QuoteAsync(slotId, bonusPoints) : PriceQuoteDto
+  +ConfirmAsync(bookingId) : BookingDto
+  +CancelAsync(bookingId, request) : BookingDto
+  +CompleteAsync(bookingId) : BookingDto
+}
+class BookingFacade <<Facade>>
+class BookingBuilder <<Builder>> {
+  +ForUser(user) : BookingBuilder
+  +ForSlot(slot) : BookingBuilder
+  +WithPrice(quote) : BookingBuilder
+  +WithNotes(notes) : BookingBuilder
+  +CreatedAt(time) : BookingBuilder
+  +Build() : Booking
+}
+interface IBookingValidationChain <<Chain of Responsibility>> {
+  +ValidateAsync(context)
+}
+class BookingValidationChain <<Chain of Responsibility>>
+interface IBookingValidationHandler <<Chain of Responsibility>> {
+  +SetNext(next) : IBookingValidationHandler
+  +HandleAsync(context)
+}
+abstract class BookingValidationHandler <<Chain of Responsibility>> {
+  -next : IBookingValidationHandler
+  +HandleAsync(context)
+  #{abstract} CheckAsync(context)
+}
+class SlotAvailabilityHandler <<Chain of Responsibility>>
+class DuplicateBookingHandler <<Chain of Responsibility>>
+class AgeRestrictionHandler <<Chain of Responsibility>>
+class DailyLimitHandler <<Chain of Responsibility>>
+
+class Booking {
+  +Status : BookingStatus
+  +State : IBookingState
+  +Confirm(now)
+  +Cancel(now, reason)
+  +Complete(now)
+  ~MoveToConfirmed(now)
+  ~MoveToCancelled(now, reason)
+  ~MoveToCompleted(now)
+}
+interface IBookingState <<State>> {
+  +Status : BookingStatus
+  +CanBeCancelled : bool
+  +Confirm(booking, now)
+  +Cancel(booking, now, reason)
+  +Complete(booking, now)
+}
+abstract class BookingState <<State>>
+class PendingState <<State>>
+class ConfirmedState <<State>>
+class CompletedState <<State>>
+class CancelledState <<State>>
+class BookingStateFactory <<State>> {
+  +{static} For(status) : IBookingState
+}
+
+class IBookingPriceCalculator <<Decorator>>
+class IPaymentService <<service>>
+class IUnitOfWork <<service>>
+
+IBookingFacade <|.. BookingFacade
+BookingFacade --> IBookingValidationChain
+BookingFacade --> IBookingPriceCalculator
+BookingFacade --> IPaymentService
+BookingFacade --> IUnitOfWork
+BookingFacade ..> BookingBuilder
+BookingBuilder ..> Booking : Build()
+
+IBookingValidationChain <|.. BookingValidationChain
+BookingValidationChain --> IBookingValidationHandler : head
+IBookingValidationHandler <|.. BookingValidationHandler
+BookingValidationHandler o--> IBookingValidationHandler : next
+BookingValidationHandler <|-- SlotAvailabilityHandler
+BookingValidationHandler <|-- DuplicateBookingHandler
+BookingValidationHandler <|-- AgeRestrictionHandler
+BookingValidationHandler <|-- DailyLimitHandler
+
+Booking --> IBookingState
+Booking ..> BookingStateFactory
+IBookingState <|.. BookingState
+BookingState <|-- PendingState
+BookingState <|-- ConfirmedState
+BookingState <|-- CompletedState
+BookingState <|-- CancelledState
+
+note bottom of BookingValidationChain
+  Slot → Duplicate → Age → DailyLimit
+  Кожна ланка або відхиляє
+  бронювання з кодом помилки,
+  або передає далі
+end note
+note right of IBookingState
+  Дозволені переходи:
+  Pending → Confirmed | Cancelled
+  Confirmed → Completed | Cancelled
+  Completed, Cancelled — кінцеві
+end note
+!include _legend.iuml
+@enduml

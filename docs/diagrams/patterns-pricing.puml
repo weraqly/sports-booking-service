@@ -1,0 +1,89 @@
+@startuml patterns-pricing
+!include _patterns.iuml
+title Ціна й абонементи: Decorator, Strategy, Factory Method
+
+interface IBookingPriceCalculator <<Decorator>> {
+  +CalculateAsync(context) : PriceQuote
+}
+class BasePriceCalculator <<Decorator>>
+abstract class PriceCalculatorDecorator <<Decorator>> {
+  #inner : IBookingPriceCalculator
+}
+class MembershipCoverageDecorator <<Decorator>>
+class PremiumPoolAccessDecorator <<Decorator>>
+class LoyaltyDiscountDecorator <<Decorator>>
+class PromotionDiscountDecorator <<Decorator>>
+class BonusPointsDecorator <<Decorator>> {
+  -maxSharePercent : int
+}
+class BookingPriceCalculatorFactory {
+  +{static} Create(...) : IBookingPriceCalculator
+}
+
+interface ILoyaltyPricingStrategyResolver <<Strategy>> {
+  +Resolve(cardType) : ILoyaltyPricingStrategy
+}
+interface ILoyaltyPricingStrategy <<Strategy>> {
+  +CardType : LoyaltyCardType
+  +CalculateDiscount(price) : PriceAdjustment?
+  +CalculateBonusPoints(paid) : int
+}
+abstract class LoyaltyPricingStrategy <<Strategy>> {
+  +DiscountPercent : decimal
+  +BonusPercent : decimal
+  +PointsPerBooking : int
+}
+class StandardPricingStrategy <<Strategy>>
+class PremiumPricingStrategy <<Strategy>>
+class CorporatePricingStrategy <<Strategy>>
+
+class MembershipService <<service>>
+interface IMembershipFactoryProvider <<Factory Method>> {
+  +Get(type) : MembershipFactory
+}
+abstract class MembershipFactory <<Factory Method>> {
+  +Type : MembershipType
+  +Create(userId, startsAt, company) : Membership
+  #{abstract} CreateMembership(...) : Membership
+}
+class SingleVisitMembershipFactory <<Factory Method>>
+class MonthlyMembershipFactory <<Factory Method>>
+class CorporateMembershipFactory <<Factory Method>>
+class Membership
+
+IBookingPriceCalculator <|.. BasePriceCalculator
+IBookingPriceCalculator <|.. PriceCalculatorDecorator
+PriceCalculatorDecorator o--> IBookingPriceCalculator
+PriceCalculatorDecorator <|-- MembershipCoverageDecorator
+PriceCalculatorDecorator <|-- PremiumPoolAccessDecorator
+PriceCalculatorDecorator <|-- LoyaltyDiscountDecorator
+PriceCalculatorDecorator <|-- PromotionDiscountDecorator
+PriceCalculatorDecorator <|-- BonusPointsDecorator
+BookingPriceCalculatorFactory ..> IBookingPriceCalculator : збирає обгортки
+
+LoyaltyDiscountDecorator --> ILoyaltyPricingStrategyResolver
+ILoyaltyPricingStrategyResolver --> "3" ILoyaltyPricingStrategy
+ILoyaltyPricingStrategy <|.. LoyaltyPricingStrategy
+LoyaltyPricingStrategy <|-- StandardPricingStrategy
+LoyaltyPricingStrategy <|-- PremiumPricingStrategy
+LoyaltyPricingStrategy <|-- CorporatePricingStrategy
+
+MembershipService --> IMembershipFactoryProvider
+IMembershipFactoryProvider --> "3" MembershipFactory
+MembershipFactory <|-- SingleVisitMembershipFactory
+MembershipFactory <|-- MonthlyMembershipFactory
+MembershipFactory <|-- CorporateMembershipFactory
+MembershipFactory ..> Membership : створює
+
+note bottom of BookingPriceCalculatorFactory
+  Base → Membership → PremiumPool →
+  Loyalty → Promotion → BonusPoints
+  Кожна обгортка додає рядок у PriceQuote.Adjustments
+end note
+note bottom of StandardPricingStrategy
+  Standard: знижка 0 %, бонус 5 % + 10 балів
+  Premium: знижка 10 %, бонус 10 % + 20 балів
+  Corporate: знижка 15 %, бонус 3 % + 15 балів
+end note
+!include _legend.iuml
+@enduml

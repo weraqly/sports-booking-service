@@ -1,0 +1,108 @@
+@startuml patterns-events
+!include _patterns.iuml
+title Оплата, події й сповіщення: Adapter, Observer, Template Method
+
+class PaymentService <<service>> {
+  +PayForBookingAsync(id, request)
+  +PayForMembershipAsync(id, request)
+  +RefundBookingAsync(booking)
+}
+interface IPaymentGateway <<Adapter>> {
+  +ChargeAsync(charge) : PaymentGatewayResult
+  +RefundAsync(transactionId, amount) : PaymentGatewayResult
+}
+class FakePayGatewayAdapter <<Adapter>>
+class FakePayClient {
+  +CreateCharge(amountMinor, currency, token, reference)
+  +Refund(chargeId, amountMinor)
+}
+
+abstract class AggregateRoot {
+  +DomainEvents : IReadOnlyCollection<IDomainEvent>
+  #AddDomainEvent(event)
+  +ClearDomainEvents()
+}
+interface IDomainEvent <<Observer>>
+class UnitOfWork <<Observer>> {
+  +SaveChangesAsync() : int
+}
+class DomainEventDispatcher <<Observer>> {
+  +DispatchAsync(events)
+}
+interface "IDomainEventHandler<TEvent>" as IHandler <<Observer>> {
+  +HandleAsync(event)
+}
+class IssueLoyaltyCardOnUserRegistered <<Observer>>
+class AccrueBonusOnBookingCompleted <<Observer>>
+class RefundBonusOnBookingCancelled <<Observer>>
+class UpgradeCardOnBonusAccrued <<Observer>>
+class AssignCorporateCardOnMembershipPaid <<Observer>>
+class NotifyOnBookingConfirmed <<Observer>>
+class NotifyOnBonusAccrued <<Observer>>
+class NotifyOnSectionCreated <<Observer>>
+
+abstract class "NotificationTemplate<TContext>" as Template <<Template Method>> {
+  +SendAsync(context) : int
+  #{abstract} ResolveRecipientsAsync(context)
+  #{abstract} BuildTitle(context)
+  #{abstract} BuildMessage(recipient, context)
+  #RelatedEntityId(context)
+  #ShouldNotifyAsync(recipient, context)
+}
+abstract class "PersonalNotificationTemplate<TContext>" as Personal <<Template Method>>
+abstract class "BroadcastNotificationTemplate<TContext>" as Broadcast <<Template Method>>
+abstract class BookingNotificationTemplate <<Template Method>>
+class BookingConfirmedNotification <<Template Method>>
+class BookingCancelledNotification <<Template Method>>
+class TrainingReminderNotification <<Template Method>>
+class BonusAccruedNotification <<Template Method>>
+class CardUpgradedNotification <<Template Method>>
+class NewSectionNotification <<Template Method>>
+class PromotionNotification <<Template Method>>
+class AnnouncementNotification <<Template Method>>
+interface INotificationDeliveryChannel <<service>> {
+  +DeliverAsync(recipient, notification)
+}
+class EmailLogNotificationChannel <<service>>
+
+PaymentService --> IPaymentGateway
+IPaymentGateway <|.. FakePayGatewayAdapter
+FakePayGatewayAdapter --> FakePayClient
+
+AggregateRoot o-- "*" IDomainEvent
+UnitOfWork --> DomainEventDispatcher
+DomainEventDispatcher --> "*" IHandler
+IHandler <|.. IssueLoyaltyCardOnUserRegistered
+IHandler <|.. AccrueBonusOnBookingCompleted
+IHandler <|.. RefundBonusOnBookingCancelled
+IHandler <|.. UpgradeCardOnBonusAccrued
+IHandler <|.. AssignCorporateCardOnMembershipPaid
+IHandler <|.. NotifyOnBookingConfirmed
+IHandler <|.. NotifyOnBonusAccrued
+IHandler <|.. NotifyOnSectionCreated
+
+NotifyOnBookingConfirmed --> BookingConfirmedNotification
+NotifyOnBonusAccrued --> BonusAccruedNotification
+NotifyOnSectionCreated --> NewSectionNotification
+
+Template <|-- Personal
+Template <|-- Broadcast
+Personal <|-- BookingNotificationTemplate
+BookingNotificationTemplate <|-- BookingConfirmedNotification
+BookingNotificationTemplate <|-- BookingCancelledNotification
+BookingNotificationTemplate <|-- TrainingReminderNotification
+Personal <|-- BonusAccruedNotification
+Personal <|-- CardUpgradedNotification
+Broadcast <|-- NewSectionNotification
+Broadcast <|-- PromotionNotification
+Broadcast <|-- AnnouncementNotification
+Template --> "*" INotificationDeliveryChannel
+INotificationDeliveryChannel <|.. EmailLogNotificationChannel
+
+note right of UnitOfWork
+  Спершу зберігає зміни в БД,
+  потім збирає події з агрегатів
+  і передає їх диспетчеру
+end note
+!include _legend.iuml
+@enduml

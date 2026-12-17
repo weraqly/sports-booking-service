@@ -1,0 +1,160 @@
+@startuml class-overview
+!include _patterns.iuml
+title Діаграма класів системи SportsBooking (шаблони позначено кольором)
+hide empty members
+skinparam nodesep 25
+skinparam ranksep 45
+
+
+  abstract class AggregateRoot
+  interface IDomainEvent <<Observer>>
+  class User
+  class LoyaltyCard
+  class Membership
+  class Booking
+  class TimeSlot
+  class Payment
+  class Notification
+
+  interface IBookingState <<State>>
+  class PendingState <<State>>
+  class ConfirmedState <<State>>
+  class CompletedState <<State>>
+  class CancelledState <<State>>
+
+
+  interface IBookingFacade <<Facade>>
+  class BookingFacade <<Facade>>
+  class BookingBuilder <<Builder>>
+
+  interface IBookingValidationHandler <<Chain of Responsibility>>
+  abstract class BookingValidationHandler <<Chain of Responsibility>>
+  class SlotAvailabilityHandler <<Chain of Responsibility>>
+  class DuplicateBookingHandler <<Chain of Responsibility>>
+  class AgeRestrictionHandler <<Chain of Responsibility>>
+  class DailyLimitHandler <<Chain of Responsibility>>
+
+  interface IBookingPriceCalculator <<Decorator>>
+  class BasePriceCalculator <<Decorator>>
+  abstract class PriceCalculatorDecorator <<Decorator>>
+  class MembershipCoverageDecorator <<Decorator>>
+  class PremiumPoolAccessDecorator <<Decorator>>
+  class LoyaltyDiscountDecorator <<Decorator>>
+  class PromotionDiscountDecorator <<Decorator>>
+  class BonusPointsDecorator <<Decorator>>
+
+  interface ILoyaltyPricingStrategy <<Strategy>>
+  class StandardPricingStrategy <<Strategy>>
+  class PremiumPricingStrategy <<Strategy>>
+  class CorporatePricingStrategy <<Strategy>>
+
+  class MembershipService <<service>>
+  abstract class MembershipFactory <<Factory Method>>
+  class SingleVisitMembershipFactory <<Factory Method>>
+  class MonthlyMembershipFactory <<Factory Method>>
+  class CorporateMembershipFactory <<Factory Method>>
+
+  class PaymentService <<service>>
+  interface IPaymentGateway <<Adapter>>
+
+  interface IDomainEventHandler<TEvent> <<Observer>>
+  class AccrueBonusOnBookingCompleted <<Observer>>
+  class NotifyOnBookingConfirmed <<Observer>>
+
+  abstract class "NotificationTemplate<TContext>" as NotificationTemplate <<Template Method>>
+  abstract class "PersonalNotificationTemplate<TContext>" as PersonalTemplate <<Template Method>>
+  abstract class "BroadcastNotificationTemplate<TContext>" as BroadcastTemplate <<Template Method>>
+  class BookingConfirmedNotification <<Template Method>>
+  class PromotionNotification <<Template Method>>
+  interface INotificationDeliveryChannel <<service>>
+
+
+  class UnitOfWork <<Observer>>
+  class DomainEventDispatcher <<Observer>>
+  class FakePayGatewayAdapter <<Adapter>>
+  class FakePayClient
+  class EmailLogNotificationChannel <<service>>
+
+
+  class BookingsController <<controller>>
+
+AggregateRoot <|-- User
+AggregateRoot <|-- Booking
+AggregateRoot <|-- LoyaltyCard
+AggregateRoot <|-- Membership
+AggregateRoot o-- "*" IDomainEvent
+
+User "1" -- "0..1" LoyaltyCard
+User "1" -- "*" Membership
+User "1" -- "*" Booking
+User "1" -- "*" Notification
+Booking "*" --> "1" TimeSlot
+Booking "*" --> "0..1" Membership
+Payment "*" --> "0..1" Booking
+Payment "*" --> "0..1" Membership
+
+Booking --> IBookingState : State
+IBookingState <|.. PendingState
+IBookingState <|.. ConfirmedState
+IBookingState <|.. CompletedState
+IBookingState <|.. CancelledState
+
+BookingsController --> IBookingFacade
+IBookingFacade <|.. BookingFacade
+BookingFacade ..> BookingBuilder : створює Booking
+BookingBuilder ..> Booking
+BookingFacade --> IBookingValidationHandler : перший у ланцюжку
+BookingFacade --> IBookingPriceCalculator
+BookingFacade --> PaymentService
+BookingFacade --> UnitOfWork
+
+IBookingValidationHandler <|.. BookingValidationHandler
+BookingValidationHandler --> IBookingValidationHandler : next
+BookingValidationHandler <|-- SlotAvailabilityHandler
+BookingValidationHandler <|-- DuplicateBookingHandler
+BookingValidationHandler <|-- AgeRestrictionHandler
+BookingValidationHandler <|-- DailyLimitHandler
+
+IBookingPriceCalculator <|.. BasePriceCalculator
+IBookingPriceCalculator <|.. PriceCalculatorDecorator
+PriceCalculatorDecorator o--> IBookingPriceCalculator : inner
+PriceCalculatorDecorator <|-- MembershipCoverageDecorator
+PriceCalculatorDecorator <|-- PremiumPoolAccessDecorator
+PriceCalculatorDecorator <|-- LoyaltyDiscountDecorator
+PriceCalculatorDecorator <|-- PromotionDiscountDecorator
+PriceCalculatorDecorator <|-- BonusPointsDecorator
+
+LoyaltyDiscountDecorator --> ILoyaltyPricingStrategy
+AccrueBonusOnBookingCompleted --> ILoyaltyPricingStrategy
+ILoyaltyPricingStrategy <|.. StandardPricingStrategy
+ILoyaltyPricingStrategy <|.. PremiumPricingStrategy
+ILoyaltyPricingStrategy <|.. CorporatePricingStrategy
+
+MembershipService --> MembershipFactory
+MembershipFactory <|-- SingleVisitMembershipFactory
+MembershipFactory <|-- MonthlyMembershipFactory
+MembershipFactory <|-- CorporateMembershipFactory
+MembershipFactory ..> Membership : створює
+
+PaymentService --> IPaymentGateway
+IPaymentGateway <|.. FakePayGatewayAdapter
+FakePayGatewayAdapter --> FakePayClient : адаптує
+PaymentService ..> Payment
+
+UnitOfWork --> DomainEventDispatcher : після збереження
+DomainEventDispatcher --> "*" IDomainEventHandler
+IDomainEventHandler <|.. AccrueBonusOnBookingCompleted
+IDomainEventHandler <|.. NotifyOnBookingConfirmed
+AccrueBonusOnBookingCompleted ..> LoyaltyCard
+
+NotifyOnBookingConfirmed --> BookingConfirmedNotification
+NotificationTemplate <|-- PersonalTemplate
+NotificationTemplate <|-- BroadcastTemplate
+PersonalTemplate <|-- BookingConfirmedNotification
+BroadcastTemplate <|-- PromotionNotification
+NotificationTemplate --> "*" INotificationDeliveryChannel
+NotificationTemplate ..> Notification : створює
+INotificationDeliveryChannel <|.. EmailLogNotificationChannel
+
+!include _legend.iuml
+@enduml
