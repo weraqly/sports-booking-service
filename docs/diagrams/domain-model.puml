@@ -1,0 +1,172 @@
+@startuml domain-model
+!include _patterns.iuml
+title Доменна модель (сутності й таблиці бази даних)
+hide circle
+hide methods
+
+class User {
+  Id : Guid
+  Email : string
+  PasswordHash : string
+  FullName : string
+  Phone : string?
+  PhotoUrl : string?
+  Preferences : string?
+  DateOfBirth : DateOnly?
+  Role : UserRole
+  CreatedAt : DateTime
+}
+class LoyaltyCard {
+  Id : Guid
+  UserId : Guid
+  Number : string
+  Type : LoyaltyCardType
+  BonusBalance : int
+  TotalEarned : int
+  IssuedAt : DateTime
+}
+class BonusTransaction {
+  Id : Guid
+  LoyaltyCardId : Guid
+  BookingId : Guid?
+  Points : int
+  Type : BonusTransactionType
+  Description : string
+  CreatedAt : DateTime
+}
+class Membership {
+  Id : Guid
+  UserId : Guid
+  Type : MembershipType
+  Title : string
+  StartsAt : DateTime
+  ExpiresAt : DateTime
+  VisitsLeft : int?
+  Price : decimal
+  CompanyName : string?
+  IsPaid : bool
+  IsCancelled : bool
+}
+class Booking {
+  Id : Guid
+  UserId : Guid
+  TimeSlotId : Guid
+  MembershipId : Guid?
+  PromotionId : Guid?
+  Type : BookingType
+  Status : BookingStatus
+  BasePrice : decimal
+  DiscountAmount : decimal
+  FinalPrice : decimal
+  BonusPointsEarned : int
+  BonusPointsUsed : int
+  CancellationReason : string?
+  CreatedAt, ConfirmedAt,
+  CancelledAt, CompletedAt,
+  ReminderSentAt : DateTime
+}
+class Payment {
+  Id : Guid
+  UserId : Guid
+  Purpose : PaymentPurpose
+  BookingId : Guid?
+  MembershipId : Guid?
+  Amount : decimal
+  Status : PaymentStatus
+  Provider : string?
+  ExternalTransactionId : string?
+  FailureReason : string?
+  CreatedAt, CompletedAt : DateTime
+}
+class Notification {
+  Id : Guid
+  UserId : Guid
+  Type : NotificationType
+  Title : string
+  Message : string
+  RelatedEntityId : Guid?
+  IsRead : bool
+  CreatedAt, ReadAt : DateTime
+}
+class TimeSlot {
+  Id : Guid
+  HallId : Guid
+  SectionId : Guid?
+  StartsAt : DateTime
+  EndsAt : DateTime
+  Capacity : int
+  BookedCount : int
+  Price : decimal
+}
+class Section {
+  Id : Guid
+  SportTypeId : Guid
+  HallId : Guid
+  TrainerId : Guid?
+  Name : string
+  Level : SkillLevel
+  AgeCategory : AgeCategory
+  MaxParticipants : int
+  PricePerVisit : decimal
+  IsActive : bool
+}
+class Hall {
+  Id : Guid
+  SportCenterId : Guid
+  SportTypeId : Guid
+  Name : string
+  Type : HallType
+  Capacity : int
+  PricePerHour : decimal
+  IsActive : bool
+}
+class SportCenter {
+  Id : Guid
+  Name : string
+  City : string
+  Address : string
+  Phone : string?
+}
+class SportType {
+  Id : Guid
+  Name : string
+  Description : string?
+}
+class Trainer {
+  Id : Guid
+  SportTypeId : Guid
+  FullName : string
+  ExperienceYears : int
+  Bio : string?
+}
+class Promotion {
+  Id : Guid
+  Title : string
+  DiscountPercent : int
+  StartsAt : DateTime
+  EndsAt : DateTime
+  SportTypeId : Guid?
+  IsActive : bool
+}
+
+User "1" -- "1" LoyaltyCard
+LoyaltyCard "1" *-- "*" BonusTransaction
+User "1" -- "*" Membership
+User "1" -- "*" Booking
+User "1" -- "*" Payment
+User "1" -- "*" Notification
+Booking "*" -- "1" TimeSlot
+Booking "*" -- "0..1" Membership
+Booking "*" -- "0..1" Promotion
+Payment "0..*" -- "0..1" Booking
+Payment "0..*" -- "0..1" Membership
+TimeSlot "*" -- "1" Hall
+TimeSlot "*" -- "0..1" Section
+SportCenter "1" *-- "*" Hall
+Hall "*" -- "1" SportType
+Section "*" -- "1" Hall
+Section "*" -- "0..1" Trainer
+Section "*" -- "1" SportType
+Trainer "*" -- "1" SportType
+Promotion "*" -- "0..1" SportType
+@enduml

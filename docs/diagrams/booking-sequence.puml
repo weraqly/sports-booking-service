@@ -1,0 +1,52 @@
+@startuml booking-sequence
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+title Послідовність: створення та оплата бронювання
+
+actor Клієнт as C
+participant "React\nBookingDialog" as UI
+participant "BookingsController" as Ctrl
+participant "BookingFacade\n<<Facade>>" as F
+participant "BookingValidationChain\n<<Chain>>" as Chain
+participant "IBookingPriceCalculator\n<<Decorator>>" as Price
+participant "BookingBuilder\n<<Builder>>" as B
+participant "UnitOfWork\n<<Observer>>" as UoW
+participant "PaymentService" as PS
+participant "FakePayGatewayAdapter\n<<Adapter>>" as GW
+
+C -> UI : обрати слот і кількість балів
+UI -> Ctrl : GET /api/bookings/quote
+Ctrl -> F : QuoteAsync
+F -> Price : CalculateAsync(context)
+Price --> F : PriceQuote зі знижками
+F --> UI : ціна
+C -> UI : «Забронювати й оплатити»
+UI -> Ctrl : POST /api/bookings
+Ctrl -> F : CreateAsync
+F -> Chain : ValidateAsync
+note right of Chain : місця → дублікат → вік → ліміт на день
+alt відмова
+  Chain --> Ctrl : BookingRejectedException
+  Ctrl --> UI : 409 { code }
+else успіх
+  F -> Price : CalculateAsync
+  F -> B : ForUser().ForSlot().WithPrice().Build()
+  B --> F : Booking (Pending)
+  F -> UoW : SaveChangesAsync
+  UoW -> UoW : зберегти, розіслати BookingCreatedEvent
+  F --> UI : 201 Booking
+end
+UI -> Ctrl : POST /api/bookings/{id}/pay
+Ctrl -> PS : PayForBookingAsync
+PS -> GW : ChargeAsync
+GW --> PS : успіх / відмова
+alt оплачено
+  PS -> PS : booking.Confirm() (State: Pending → Confirmed)
+  PS -> UoW : SaveChangesAsync
+  UoW -> UoW : BookingConfirmedEvent →\nNotifyOnBookingConfirmed → сповіщення
+  PS --> UI : 200 Confirmed
+else картку відхилено
+  PS --> UI : 402 { code: card_declined }
+end
+@enduml

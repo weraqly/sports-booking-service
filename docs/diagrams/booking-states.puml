@@ -1,0 +1,18 @@
+@startuml booking-states
+skinparam shadowing false
+skinparam defaultFontName Arial
+title Стани бронювання (шаблон State)
+
+[*] --> Pending : створення
+Pending --> Confirmed : оплата успішна або\nпідтвердження безкоштовного / Confirm()
+Pending --> Cancelled : клієнт, адміністратор\nабо минув час на оплату
+Confirmed --> Completed : відвідано / Complete()\nабо автоматично після заняття
+Confirmed --> Cancelled : скасування до початку;\nповернення коштів і балів
+Completed --> [*] : нараховано бонуси
+Cancelled --> [*] : місце повернуто в слот
+
+Pending : очікує оплати
+Confirmed : місце зайняте
+Completed : бонуси нараховано
+Cancelled : CancellationReason
+@enduml

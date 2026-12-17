@@ -1,0 +1,31 @@
+@startuml architecture
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam componentStyle rectangle
+title Архітектура: шари Clean Architecture і залежності
+
+actor "Користувач" as U
+node "Браузер" {
+  component "React SPA\n(Vite, React Router, Axios)" as SPA
+}
+node "ASP.NET Core 8" {
+  component "SportsBooking.Api\nконтролери, JWT, ProblemDetails,\nSwagger, статичні файли /uploads" as Api
+  component "SportsBooking.Application\nсервіси, фасад, DTO, шаблони GoF,\nабстракції репозиторіїв" as App
+  component "SportsBooking.Domain\nсутності, стани, доменні події,\nбізнес-правила" as Dom
+  component "SportsBooking.Infrastructure\nEF Core, репозиторії, Unit of Work,\nдиспетчер подій, FakePay, файли,\nфонові задачі" as Infra
+}
+database "SQLite\nsportsbooking.db" as DB
+folder "uploads/" as Files
+component "FakePay\n(навчальний платіжний шлюз)" as Pay
+
+U --> SPA
+SPA --> Api : REST /api, JSON, Bearer JWT
+Api --> App
+App --> Dom
+Infra --> App : реалізує інтерфейси
+Infra --> Dom
+Api ..> Infra : реєстрація в DI
+Infra --> DB : EF Core
+Infra --> Files
+Infra --> Pay
+@enduml
