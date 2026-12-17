@@ -20,9 +20,37 @@ frontend/
 docs/
 ```
 
+## Документація
+
+Опис проєктування з поясненнями: [docs/DESIGN.md](docs/DESIGN.md).
+
+| Діаграма | Файл |
+|---|---|
+| Use Case: гість і клієнт | [use-cases-client.png](docs/images/use-cases-client.png) |
+| Use Case: адміністратор і автоматичні процеси | [use-cases-admin.png](docs/images/use-cases-admin.png) |
+| Діаграма класів системи з позначеними шаблонами GoF | [class-overview.png](docs/images/class-overview.png) |
+| Бронювання: Facade, Builder, Chain of Responsibility, State | [patterns-booking.png](docs/images/patterns-booking.png) |
+| Ціна й абонементи: Decorator, Strategy, Factory Method | [patterns-pricing.png](docs/images/patterns-pricing.png) |
+| Оплата, події, сповіщення: Adapter, Observer, Template Method | [patterns-events.png](docs/images/patterns-events.png) |
+| Доменна модель і таблиці БД | [domain-model.png](docs/images/domain-model.png) |
+| Архітектура | [architecture.png](docs/images/architecture.png) |
+| Послідовність бронювання з оплатою | [booking-sequence.png](docs/images/booking-sequence.png) |
+| Стани бронювання | [booking-states.png](docs/images/booking-states.png) |
+
+Вихідні файли PlantUML — у `docs/diagrams`, кожне зображення є також у форматі SVG.
+
+![Діаграма класів](docs/images/class-overview.png)
+
 ## Запуск
 
-Потрібно: .NET 8 SDK, Node.js 20+.
+Потрібно: .NET 8 SDK, Node.js 20+, git.
+
+Покроково з нуля:
+
+1. Завантажте репозиторій і перейдіть у теку проєкту.
+2. Запустіть бекенд (команда нижче). При першому старті він створить файл бази SQLite, застосує міграції і заповнить демо-даними.
+3. В іншому терміналі встановіть залежності фронтенду й запустіть його.
+4. Відкрийте http://localhost:5173 і увійдіть тестовим клієнтом або адміністратором (облікові записи в розділі «Автентифікація»). Для оплати оберіть тестову картку.
 
 Бекенд:
 
@@ -180,7 +208,8 @@ JWT-токен видається при реєстрації і вході. У 
 1. абонемент — повністю покриває заняття в секції, якщо в користувача є оплачений дійсний абонемент;
 2. картка Premium — безкоштовний басейн;
 3. знижка картки лояльності (стратегія за типом картки: Standard 0%, Premium 10%, Corporate 15%);
-4. найвигідніша активна акція для виду спорту.
+4. найвигідніша активна акція для виду спорту;
+5. оплата бонусними балами.
 
 Кожна знижка застосовується до вже зменшеної ціни, ціна не опускається нижче нуля. `GET /api/bookings/quote?timeSlotId=...` показує розрахунок до бронювання.
 
