@@ -1,0 +1,15 @@
+legend right
+  |= Колір |= Шаблон GoF |
+  |<#FFC078>| Facade |
+  |<#FFE066>| Builder |
+  |<#8CE99A>| Chain of Responsibility |
+  |<#74C0FC>| State |
+  |<#B197FC>| Decorator |
+  |<#FAA2C1>| Strategy |
+  |<#D9A066>| Factory Method |
+  |<#66D9E8>| Adapter |
+  |<#C0EB75>| Observer |
+  |<#FF8787>| Template Method |
+  |<#FFFFFF>| Доменна сутність |
+  |<#F1F3F5>| Сервіс застосунку |
+endlegend

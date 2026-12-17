@@ -1,0 +1,56 @@
+@startuml use-cases-admin
+!include _style.iuml
+left to right direction
+title Use Case: адміністратор і автоматичні процеси
+
+actor "Адміністратор" as Admin
+actor "Планувальник\n(фонові задачі)" as Scheduler <<system>>
+actor "Клієнт" as Client
+
+rectangle "SportsBooking" {
+  usecase "Керувати центрами, залами,\nсекціями, тренерами,\nвидами спорту" as Catalog
+  usecase "Формувати розклад\n(слот, генерація за днями,\nперенесення)" as Slots
+  usecase "Позначити відвідування" as Complete
+  usecase "Скасувати бронювання\nклієнта" as CancelBooking
+  usecase "Переглядати платежі" as Payments
+  usecase "Керувати акціями" as Promotions
+  usecase "Керувати картками\nлояльності й бонусами" as Cards
+  usecase "Змінювати ролі\nкористувачів" as Roles
+  usecase "Розіслати оголошення" as Announce
+
+  usecase "Скасувати неоплачені\nбронювання" as Expire
+  usecase "Завершити минулі\nбронювання" as Finish
+  usecase "Надіслати нагадування\nпро тренування" as Remind
+
+  usecase "Нарахувати бонуси" as Accrue
+  usecase "Підвищити рівень картки" as Upgrade
+  usecase "Сповістити про нову\nсекцію чи акцію" as NotifyNew
+  usecase "Отримати сповіщення" as Receive
+}
+
+Admin --> Catalog
+Admin --> Slots
+Admin --> Complete
+Admin --> CancelBooking
+Admin --> Payments
+Admin --> Promotions
+Admin --> Cards
+Admin --> Roles
+Admin --> Announce
+
+Expire <-- Scheduler
+Finish <-- Scheduler
+Remind <-- Scheduler
+
+Complete ..> Accrue : <<include>>
+Finish ..> Accrue : <<include>>
+Accrue <.. Upgrade : <<extend>>
+Catalog <.. NotifyNew : <<extend>>
+Promotions <.. NotifyNew : <<extend>>
+
+Accrue ..> Receive : <<include>>
+NotifyNew ..> Receive : <<include>>
+Remind ..> Receive : <<include>>
+Announce ..> Receive : <<include>>
+Receive <-- Client
+@enduml

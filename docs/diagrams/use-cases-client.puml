@@ -1,0 +1,58 @@
+@startuml use-cases-client
+!include _style.iuml
+left to right direction
+title Use Case: гість і клієнт
+
+actor "Гість" as Guest
+actor "Клієнт" as Client
+actor "Платіжний шлюз\nFakePay" as Gateway <<system>>
+
+rectangle "SportsBooking" {
+  usecase "Переглянути секції,\nзали, центри, тренерів" as Browse
+  usecase "Фільтрувати за видом спорту,\nрівнем, віком, містом" as Filter
+  usecase "Переглянути розклад\nі вільні місця" as Schedule
+  usecase "Переглянути акції" as Promos
+  usecase "Зареєструватися" as Register
+  usecase "Увійти" as Login
+
+  usecase "Забронювати місце\nв секції або зал" as Book
+  usecase "Розрахувати ціну\nзі знижками" as Quote
+  usecase "Списати бонусні бали" as Spend
+  usecase "Оплатити" as Pay
+  usecase "Підтвердити безкоштовне\nбронювання" as Free
+  usecase "Скасувати бронювання" as Cancel
+  usecase "Повернути кошти\nі бали" as Refund
+  usecase "Оформити абонемент\n(разовий, місячний,\nкорпоративний)" as Membership
+  usecase "Переглянути історію\nбронювань і платежів" as History
+  usecase "Переглянути картку\nлояльності й бали" as Loyalty
+  usecase "Читати сповіщення" as Notifications
+  usecase "Редагувати профіль,\nфото, вподобання" as Profile
+}
+
+Guest --> Browse
+Guest --> Promos
+Guest --> Register
+Guest --> Login
+Guest <|-- Client
+
+Browse <.. Filter : <<extend>>
+Browse <.. Schedule : <<extend>>
+
+Client --> Book
+Client --> Cancel
+Client --> Membership
+Client --> History
+Client --> Loyalty
+Client --> Notifications
+Client --> Profile
+
+Book ..> Quote : <<include>>
+Book <.. Spend : <<extend>>
+Book <.. Pay : <<extend>>
+Book <.. Free : <<extend>>
+Membership <.. Pay : <<extend>>
+Cancel ..> Refund : <<include>>
+
+Pay --> Gateway
+Refund --> Gateway
+@enduml

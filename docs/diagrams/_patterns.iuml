@@ -1,0 +1,22 @@
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+  ArrowColor #444444
+  BackgroundColor<<Facade>> #FFC078
+  BackgroundColor<<Builder>> #FFE066
+  BackgroundColor<<Chain of Responsibility>> #8CE99A
+  BackgroundColor<<State>> #74C0FC
+  BackgroundColor<<Decorator>> #B197FC
+  BackgroundColor<<Strategy>> #FAA2C1
+  BackgroundColor<<Factory Method>> #D9A066
+  BackgroundColor<<Adapter>> #66D9E8
+  BackgroundColor<<Observer>> #C0EB75
+  BackgroundColor<<Template Method>> #FF8787
+  BackgroundColor<<service>> #F1F3F5
+  BackgroundColor<<controller>> #E9ECEF
+}

@@ -1,0 +1,11 @@
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #F4F8FF
+  BorderColor #3A6EA5
+}
+skinparam rectangle {
+  BorderColor #555555
+}
